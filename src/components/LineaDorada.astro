@@ -1,0 +1,51 @@
+---
+// src/components/LineaDorada.astro — El filete dorado con la conchita.
+//
+// Es el "separador2" del diseño. Va dibujado y no como imagen porque el
+// separador2.png que llegó está en blanco (159x15, ningún pixel con
+// opacidad). Dibujado queda nítido en cualquier pantalla, pesa nada y
+// no depende de que la exportación salga bien.
+//
+// Vive en un solo archivo porque lo usan la dedicatoria y los padres:
+// copiado en cada componente, cualquier retoque habría que hacerlo en
+// todos y tarde o temprano uno queda distinto.
+//
+// El oro no se define acá: se hereda con currentColor, así cada sección
+// elige su tono poniéndole `color` al elemento que lo envuelve.
+---
+
+<svg viewBox="0 0 320 26" class="linea-dorada" aria-hidden="true">
+    <g fill="currentColor">
+        <!-- Los dos tramos de filete -->
+        <path d="M10 13.6 H139 V12.4 H10 Z" opacity="0.9"></path>
+        <path d="M181 13.6 H310 V12.4 H181 Z" opacity="0.9"></path>
+        <!-- Rombos sobre la línea -->
+        <path d="M56 13 66 8.6 76 13 66 17.4 Z"></path>
+        <path d="M244 13 254 8.6 264 13 254 17.4 Z"></path>
+        <!-- Remates: la punta y el puntito del extremo -->
+        <path d="M10 13 22 10.4 22 15.6 Z"></path>
+        <path d="M310 13 298 10.4 298 15.6 Z"></path>
+        <circle cx="7" cy="13" r="2"></circle>
+        <circle cx="313" cy="13" r="2"></circle>
+        <!-- La concha del centro, abierta hacia arriba -->
+        <path
+            d="M160 21 C150 21 142 16 140.5 9 Q160 4.6 179.5 9 C178 16 170 21 160 21 Z"
+        ></path>
+        <g stroke="#fdf6e6" stroke-width="0.7" opacity="0.65" fill="none">
+            <path d="M160 20.4 L145 10.2"></path>
+            <path d="M160 20.4 L152.5 7.6"></path>
+            <path d="M160 20.4 V6.6"></path>
+            <path d="M160 20.4 L167.5 7.6"></path>
+            <path d="M160 20.4 L175 10.2"></path>
+        </g>
+        <circle cx="160" cy="21.4" r="2.4" fill="#f3e4c0"></circle>
+    </g>
+</svg>
+
+<style>
+    .linea-dorada {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+</style>

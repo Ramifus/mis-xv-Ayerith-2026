@@ -1,0 +1,54 @@
+---
+// src/components/Caracola.astro — La conchita chica de adorno.
+//
+// Va dibujada y no como imagen: a este tamaño un PNG saldría borroso
+// en pantallas retina, y pesa menos de un kilobyte.
+//
+// Vive en un solo archivo porque la usan la fecha y el calendario:
+// copiada en cada componente, cualquier retoque habría que hacerlo en
+// todos y tarde o temprano una queda distinta.
+export interface Props {
+    // La de la derecha va espejada, para que las dos "miren" al centro
+    espejada?: boolean;
+}
+
+const { espejada = false } = Astro.props;
+---
+
+<svg
+    viewBox="0 0 40 38"
+    class:list={["caracola", { espejada }]}
+    aria-hidden="true"
+>
+    <path
+        d="M20 34.5 C11.5 34.5 4.5 26.5 3.5 13.5 Q20 5.5 36.5 13.5 C35.5 26.5 28.5 34.5 20 34.5 Z"
+        fill="#f3e7d2"
+        stroke="#c2a052"
+        stroke-width="1.4"></path>
+    <g stroke="#cdae74" stroke-width="1" fill="none" stroke-linecap="round">
+        <path d="M20 33.5 L7.5 15"></path>
+        <path d="M20 33.5 L13.5 11"></path>
+        <path d="M20 33.5 V9.5"></path>
+        <path d="M20 33.5 L26.5 11"></path>
+        <path d="M20 33.5 L32.5 15"></path>
+    </g>
+    <circle
+        cx="20"
+        cy="34.6"
+        r="2.6"
+        fill="#f8f0de"
+        stroke="#c2a052"
+        stroke-width="1.1"></circle>
+</svg>
+
+<style>
+    .caracola {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .espejada {
+        transform: scaleX(-1);
+    }
+</style>

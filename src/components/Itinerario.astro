@@ -1,0 +1,437 @@
+---
+// src/components/Itinerario.astro — El orden de la noche.
+//
+// Mismo armado que Modelo.astro, con la temática del mar: el título
+// con su filete, los ramos a los costados, una línea vertical al
+// medio y los momentos alternando de lado, con una conchita dorada
+// entre uno y otro.
+//
+// Sin fondo propio: se apoya sobre el papel de arena que ya pone
+// Layout.astro.
+//   florlateral.png → los ramos de los costados
+//   /iconos/*.png   → el dibujo de cada momento, pintado de oro con
+//                     máscara
+//
+// Los momentos salen de un array y se dibujan con un map. El modelo
+// los tiene escritos seis veces a mano: así, agregar o correr uno es
+// tocar un renglón y no copiar treinta.
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+// En Great Vibes va sin mayúsculas forzadas: esa cursiva no las tolera
+const titulo = "Itinerario";
+
+const momentos = [
+    {
+        nombre: "Ingreso de invitados",
+        hora: "19:30",
+        icono: "/iconos/entrada.png",
+    },
+    {
+        nombre: "Entrada de la quinceañera",
+        hora: "20:00",
+        icono: "/iconos/ramo.png",
+    },
+    { nombre: "Baile principal", hora: "20:15", icono: "/iconos/musica.png" },
+    { nombre: "Cena", hora: "20:30", icono: "/iconos/cena.png" },
+    { nombre: "Hora loca", hora: "21:30", icono: "/iconos/brindis.png" },
+    { nombre: "Pastel", hora: "22:00", icono: "/iconos/torta.png" },
+];
+// ──────────────────────────────────────────────────────────────
+
+// La conchita que va sobre la línea, entre momento y momento. Se
+// escribe una sola vez y se repite con el map.
+const marca = `
+<svg viewBox="0 0 24 24" class="marca-svg" aria-hidden="true">
+  <path d="M12 18.6 C7.6 18.6 4.6 14.9 4 9.1 Q12 5.4 20 9.1 C19.4 14.9 16.4 18.6 12 18.6 Z"
+        fill="#fdfaf4"/>
+  <g stroke="#c2a052" stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.6">
+    <path d="M12 18 L6.4 10"/>
+    <path d="M12 18 V7.4"/>
+    <path d="M12 18 L17.6 10"/>
+  </g>
+</svg>`;
+---
+
+<section id="itinerario" class="itinerario-mar">
+    <!-- El título, con su filete debajo -->
+    <div id="iti-titulo" class="cabecera">
+        <h2 class="titulo">{titulo}</h2>
+
+        <span class="filete" aria-hidden="true">
+            <span class="filete-raya"></span>
+            <span class="filete-punto"></span>
+            <span class="filete-raya filete-raya-der"></span>
+        </span>
+    </div>
+
+    <div class="cuerpo">
+        <!--
+           Los ramos, detrás de la lista. El de la derecha es el mismo
+           PNG espejado: el espejo va en la imagen y la entrada (GSAP)
+           en el span de afuera, así las dos no se pisan sobre el
+           transform.
+        -->
+        <span id="iti-lateral-izq" class="lateral lateral-izq">
+            <img
+                src="/imagenes/florlateral.png"
+                alt=""
+                width="135"
+                height="376"
+                aria-hidden="true"
+                class="lateral-img select-none"
+            />
+        </span>
+
+        <span id="iti-lateral-der" class="lateral lateral-der">
+            <img
+                src="/imagenes/florlateral.png"
+                alt=""
+                width="135"
+                height="376"
+                aria-hidden="true"
+                class="lateral-img lateral-espejada select-none"
+            />
+        </span>
+
+        <!-- La línea vertical del medio, detrás de las conchitas -->
+        <span id="iti-linea" class="linea" aria-hidden="true"></span>
+
+        <div class="lista">
+            {
+                momentos.map((m, i) => (
+                    <>
+                        <span class="marca" set:html={marca} />
+
+                        <div class:list={["momento", { invertido: i % 2 === 1 }]}>
+                            <div class="col-icono">
+                                {/* El dibujo se pinta con máscara y no con
+                                    filtros: la máscara da el oro exacto, el
+                                    filtro lo aproxima con una cadena de
+                                    hue-rotate que nunca cae justo. */}
+                                <span
+                                    class="icono dibujo"
+                                    style={`--ic:url('${m.icono}')`}
+                                    aria-hidden="true"
+                                />
+                            </div>
+
+                            <div class="col-texto">
+                                <p class="momento-nombre">{m.nombre}</p>
+                                <p class="momento-hora">{m.hora}</p>
+                            </div>
+                        </div>
+                    </>
+                ))
+            }
+
+            <!-- La conchita que cierra la lista -->
+            <span class="marca" set:html={marca} />
+        </div>
+    </div>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .itinerario-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* El aire de los costados vive en una variable porque los ramos
+           lo tienen que anular para llegar al borde de la columna: si
+           fueran dos números sueltos, cambiar uno dejaría un hueco. */
+        --aire-lateral: 4cqw;
+        padding: 9cqw var(--aire-lateral);
+        container-type: inline-size;
+        color-scheme: only light;
+        text-align: center;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+        --oro-fuerte: #b8912f;
+        --ancho-lateral: 15cqw;
+    }
+
+    /* ── El título ──────────────────────────────────────────────
+       Great Vibes, la misma cursiva del resto de los títulos. No
+       tolera mayúsculas forzadas ni espaciado entre letras. */
+    .titulo {
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 14cqw;
+        line-height: 1.25;
+        color: var(--oro-fuerte);
+    }
+
+    /* El filete: dos rayas que se desvanecen y un punto al medio */
+    .filete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2cqw;
+        margin-top: 1cqw;
+    }
+
+    .filete-raya {
+        display: block;
+        width: 16cqw;
+        height: 2px;
+        background-image: linear-gradient(
+            to right,
+            transparent,
+            var(--oro-fuerte)
+        );
+    }
+
+    .filete-raya-der {
+        background-image: linear-gradient(
+            to left,
+            transparent,
+            var(--oro-fuerte)
+        );
+    }
+
+    .filete-punto {
+        display: block;
+        width: 2cqw;
+        height: 2cqw;
+        border-radius: 9999px;
+        background-color: var(--oro-fuerte);
+    }
+
+    /* ── El cuerpo ──────────────────────────────────────────────── */
+    .cuerpo {
+        position: relative;
+        width: 100%;
+        margin-top: 5cqw;
+    }
+
+    /* ── Los ramos de los costados ──────────────────────────────
+       El "top/bottom: 0" con flex los centra a lo alto sin usar
+       transform: así GSAP puede animar la entrada sin pisar nada. */
+    .lateral {
+        position: absolute;
+        /* El recorte de arriba baja los ramos: quedan centrados contra
+           la parte de abajo de la lista, no contra la lista entera. */
+        top: 26cqw;
+        bottom: 0;
+        width: var(--ancho-lateral);
+        display: flex;
+        align-items: center;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    /* El desplazamiento negativo anula el relleno de la sección: así
+       los ramos quedan pegados al borde de la columna, sin el hueco
+       que dejaba el aire del texto. */
+    .lateral-izq {
+        left: calc(var(--aire-lateral) * -1);
+    }
+
+    .lateral-der {
+        right: calc(var(--aire-lateral) * -1);
+    }
+
+    .lateral-img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .lateral-espejada {
+        transform: scaleX(-1);
+    }
+
+    /* ── La línea del medio ─────────────────────────────────────
+       Se centra con "left: calc(50% - ...)" y no con transform: GSAP
+       le anima el scaleY al entrar, y si el centrado también usara
+       transform, la animación lo pisaría y la línea saltaría de lugar. */
+    .linea {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(50% - 1.5px);
+        width: 3px;
+        border-radius: 9999px;
+        background-color: var(--oro);
+        z-index: 1;
+    }
+
+    .lista {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* ── La conchita de la línea ────────────────────────────────── */
+    .marca {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 8cqw;
+        height: 8cqw;
+        margin: 0 auto;
+        border-radius: 9999px;
+        /* El dorado va como imagen (un degradado) y no como color
+           plano: el modo oscuro forzado de algunos celulares oscurece
+           los colores pero respeta las imágenes. */
+        background-image: linear-gradient(
+            160deg,
+            var(--oro),
+            var(--oro-fuerte)
+        );
+        box-shadow: 0 3px 9px rgba(28, 62, 92, 0.25);
+    }
+
+    .marca :global(.marca-svg) {
+        display: block;
+        width: 62%;
+        height: auto;
+    }
+
+    /* ── Cada momento ───────────────────────────────────────────
+       Dos columnas iguales, una a cada lado de la línea. Los impares
+       van invertidos: el dibujo cambia de lado y la lista queda en
+       zigzag. */
+    .momento {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 3cqw;
+        padding: 2cqw 0;
+    }
+
+    .col-icono,
+    .col-texto {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        /* Sin esto, un nombre largo ensancha su columna y las dos
+           dejan de medir igual: la línea del medio deja de caer en el
+           centro de la fila. */
+        min-width: 0;
+        padding: 0 2cqw;
+    }
+
+    .momento.invertido .col-icono {
+        order: 2;
+    }
+
+    /* El oro del dibujo: la máscara de .icono (global.css) recorta
+       este fondo con la forma del PNG. */
+    .dibujo {
+        width: 15cqw;
+        height: 15cqw;
+        background-color: var(--oro-fuerte);
+        transition: transform 0.3s ease;
+    }
+
+    .momento:hover .dibujo {
+        transform: scale(1.1);
+    }
+
+    .momento-nombre {
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 5cqw;
+        line-height: 1.25;
+        color: var(--azul);
+        text-wrap: balance;
+    }
+
+    .momento-hora {
+        margin-top: 0.6cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 4.4cqw;
+        line-height: 1.2;
+        color: var(--azul-suave);
+        /* Cifras de caja alta: las de estilo antiguo bailan de altura */
+        font-variant-numeric: lining-nums;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("itinerario");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        entrar("#iti-titulo", { y: -24, duration: 1 });
+        entrar("#iti-lateral-izq", { x: -40, duration: 1.1, delay: 0.2 });
+        entrar("#iti-lateral-der", { x: 40, duration: 1.1, delay: 0.2 });
+
+        // La línea se dibuja de arriba hacia abajo, como si la trazaran
+        gsap.from("#iti-linea", {
+            scrollTrigger: DISPARO,
+            opacity: 0,
+            scaleY: 0,
+            transformOrigin: "top center",
+            duration: 1.4,
+            delay: 0.2,
+            ease: "power2.out",
+        });
+
+        // Las conchitas brotan sobre la línea, una atrás de otra...
+        const marcas = seccion.querySelectorAll(".marca");
+        if (marcas.length) {
+            gsap.from(marcas, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                scale: 0,
+                duration: 0.6,
+                delay: 0.5,
+                stagger: 0.12,
+                ease: "back.out(1.9)",
+            });
+        }
+
+        // ...y cada momento entra desde su propio lado, siguiéndolas
+        const momentos = seccion.querySelectorAll(".momento");
+        momentos.forEach((momento, i) => {
+            gsap.from(momento, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                x: i % 2 === 0 ? -26 : 26,
+                duration: 0.8,
+                delay: 0.62 + i * 0.12,
+                ease: "power3.out",
+            });
+        });
+    });
+</script>

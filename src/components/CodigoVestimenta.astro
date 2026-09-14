@@ -1,0 +1,306 @@
+---
+// src/components/CodigoVestimenta.astro — Cómo hay que ir vestido.
+//
+// Mismo armado que RecepcionSocial: el coral a los costados, el
+// título en Great Vibes, el icono del traje y el dato debajo.
+//
+// Sin fondo propio: se apoya sobre el papel de arena que ya pone
+// Layout.astro.
+//   lateral.png            → el coral dorado de los costados
+//   vestido-de-novia.png   → el traje y el vestido, pintados de oro
+//                            con máscara
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+// En Great Vibes va sin mayúsculas forzadas: esa cursiva no las tolera
+const titulo = "Código de Vestimenta";
+const etiqueta = "Formal";
+const nota = "El color celeste está reservado para la quinceañera";
+// ──────────────────────────────────────────────────────────────
+---
+
+<section id="vestimenta" class="vestimenta-mar">
+    <!--
+       El coral, detrás del texto y asomando por los costados. El de
+       la derecha es el mismo PNG espejado: el espejo va en la imagen y
+       la entrada (GSAP) en el span de afuera, así las dos no se pisan
+       sobre el transform.
+    -->
+    <span id="ves-lateral-izq" class="lateral lateral-izq">
+        <img
+            src="/imagenes/lateral.png"
+            alt=""
+            width="1024"
+            height="1536"
+            aria-hidden="true"
+            class="lateral-img select-none"
+        />
+    </span>
+
+    <span id="ves-lateral-der" class="lateral lateral-der">
+        <img
+            src="/imagenes/lateral.png"
+            alt=""
+            width="1024"
+            height="1536"
+            aria-hidden="true"
+            class="lateral-img lateral-espejada select-none"
+        />
+    </span>
+
+    <!-- La carroza, arriba del título -->
+    <img
+        id="ves-carrusel"
+        src="/imagenes/carrusel.png"
+        alt=""
+        width="440"
+        height="226"
+        aria-hidden="true"
+        class="carrusel select-none"
+    />
+
+    <h2 id="ves-titulo" class="titulo">{titulo}</h2>
+
+    <!-- El icono del traje y el vestido -->
+    <div id="ves-icono" class="fila-icono">
+        <!--
+           El traje y el vestido se pintan con máscara y no con filtros:
+           la máscara da el oro exacto, el filtro lo aproxima con una
+           cadena de hue-rotate que nunca cae justo.
+        -->
+        <span
+            class="icono ropa"
+            style="--ic:url('/iconos/vestido-de-novia.png')"
+            aria-hidden="true"></span>
+    </div>
+
+    <p id="ves-etiqueta" class="etiqueta">{etiqueta}</p>
+
+    <!--
+       El aviso del color. Va en su propia caja y con la muestra del
+       celeste al lado: es el dato que más se pasa por alto, y dicho
+       como un renglón más se pierde entre los otros.
+    -->
+    <p id="ves-nota" class="nota">
+        <span class="muestra" aria-hidden="true"></span>
+        <span>{nota}</span>
+    </p>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .vestimenta-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* El coral se pasa del borde de la columna: esto lo recorta
+           limpio ahí, en vez de dejarlo desbordar la página. */
+        overflow: hidden;
+        padding: 9cqw 10cqw;
+        container-type: inline-size;
+        color-scheme: only light;
+        text-align: center;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+        --oro-fuerte: #b8912f;
+        /* El coral. El segundo número es cuánto se sale de la columna:
+           más negativo lo corre hacia afuera. Los dos van juntos,
+           porque al agrandarlo hay que volver a acomodar de dónde
+           cuelga, o se mete debajo del texto. */
+        --ancho-lateral: 32cqw;
+        --salida-lateral: -6cqw;
+    }
+
+    /* ── El coral de los costados ───────────────────────────────
+       El "top/bottom" con flex lo centra a lo alto sin usar
+       transform: así GSAP puede animar la entrada sin pisar nada. */
+    .lateral {
+        position: absolute;
+        /* El recorte de arriba baja el coral: queda centrado contra
+           la parte de abajo del bloque, no contra el bloque entero. */
+        top: 32cqw;
+        bottom: 0;
+        width: var(--ancho-lateral);
+        display: flex;
+        align-items: center;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .lateral-izq {
+        left: var(--salida-lateral);
+    }
+
+    .lateral-der {
+        right: var(--salida-lateral);
+    }
+
+    .lateral-img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .lateral-espejada {
+        transform: scaleX(-1);
+    }
+
+    /* Todo el contenido va por encima del coral */
+    .vestimenta-mar > :not(.lateral) {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ── La carroza ─────────────────────────────────────────────── */
+    .carrusel {
+        width: 52cqw;
+        height: auto;
+        display: block;
+        margin-bottom: 9cqw;
+    }
+
+    /* ── El título ──────────────────────────────────────────────
+       Great Vibes, la misma cursiva del nombre de la portada. No
+       tolera mayúsculas forzadas ni espaciado entre letras: se le deja
+       su propio trazo y un interlineado holgado para las astas altas. */
+    .titulo {
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        /* Mismo cuerpo que "Recepción Social". A este tamaño las veinte
+           letras de "Código de Vestimenta" ya no entran en un renglón,
+           así que parte en dos: sin el nowrap se corta donde conviene
+           en vez de salirse de la pantalla.
+
+           El margen negativo lo saca del relleno de la sección para que
+           use casi todo el ancho de la columna. El resto del texto no
+           lo hace: sigue adentro, lejos del coral. */
+        margin-inline: -8cqw;
+        font-size: 13cqw;
+        line-height: 1.3;
+        color: var(--oro-fuerte);
+    }
+
+    /* ── El icono ───────────────────────────────────────────────── */
+    .fila-icono {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5cqw;
+        margin-top: 3cqw;
+    }
+
+    /* El oro de la ropa: la máscara de .icono (global.css) recorta este
+       fondo con la forma del PNG. */
+    .ropa {
+        flex: 0 0 auto;
+        width: 24cqw;
+        height: 24cqw;
+        background-color: var(--oro-fuerte);
+    }
+
+    /* ── La etiqueta ────────────────────────────────────────────── */
+    .etiqueta {
+        margin-top: 4cqw;
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 9cqw;
+        line-height: 1.3;
+        color: var(--azul);
+    }
+
+    /* ── El aviso del color ─────────────────────────────────────
+       Misma caja que el resto de la invitación: crema con borde
+       dorado. El fondo va como imagen (un degradado de un solo color)
+       y no como color plano, porque el modo oscuro forzado de algunos
+       celulares oscurece los colores pero respeta las imágenes. */
+    .nota {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3cqw;
+        max-width: 72cqw;
+        margin-top: 5cqw;
+        padding: 3.5cqw 5cqw;
+        border: 0.35cqw solid var(--oro);
+        border-radius: 3.5cqw;
+        background-image: linear-gradient(#fdfaf4, #fdfaf4);
+        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.12);
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 5cqw;
+        line-height: 1.45;
+        color: var(--azul-suave);
+        text-wrap: balance;
+    }
+
+    /* La muestra del color, para que no haya dudas de cuál es */
+    .muestra {
+        flex: 0 0 auto;
+        width: 7cqw;
+        height: 7cqw;
+        border-radius: 9999px;
+        border: 0.35cqw solid var(--oro);
+        background-image: linear-gradient(160deg, #cfe6f2, #a8d0e6);
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("vestimenta");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // El coral entra desde su propio costado, los dos a la vez
+        entrar("#ves-lateral-izq", { x: -40, duration: 1.1 });
+        entrar("#ves-lateral-der", { x: 40, duration: 1.1 });
+
+        // La carroza entra desde la derecha, igual que en los padres
+        entrar("#ves-carrusel", { x: 30, duration: 1 });
+
+        // Igual que la recepción: todo entra casi a la vez, no en cascada.
+        entrar("#ves-titulo", { scale: 0.92, duration: 1 });
+        entrar("#ves-icono", {
+            scale: 0.82,
+            duration: 1,
+            ease: "back.out(1.5)",
+        });
+        entrar("#ves-etiqueta", { scale: 0.92, duration: 1, delay: 0.15 });
+        entrar("#ves-nota", { y: 14, duration: 0.9, delay: 0.35 });
+
+    });
+</script>

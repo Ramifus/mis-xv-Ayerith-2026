@@ -1,0 +1,371 @@
+---
+// src/components/Despedida.astro — El cierre y la confirmación.
+//
+// Mismo armado que Modelo.astro, con la temática del mar: el ramo
+// arriba, la tarjeta con las esquinas marcadas, el mensaje, el filete
+// con la conchita, el botón de confirmar y el saludo final.
+//
+// El botón abre <ModalConfirmar />, que está al final de esta misma
+// sección. No lo llama por su id: le alcanza con llevar el atributo
+// data-abrir-confirmacion, y el modal se engancha solo.
+//
+// Sin fondo propio: se apoya sobre el papel de arena que ya pone
+// Layout.astro.
+//   florseparador.png → el ramo de conchas y hojas, arriba
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+import Caracola from "./Caracola.astro";
+import ModalConfirmar from "./ModalConfirmar.astro";
+
+// El nombre y la cantidad llegan por prop desde las invitaciones
+// personalizadas y se los pasa al modal.
+export interface Props {
+    invitado?: string;
+    pases?: number;
+}
+
+const { invitado = "Familia Rodríguez Fernández", pases = 2 } = Astro.props;
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const mensaje =
+    "Con la bendición de Dios y el amor de mis padres, me siento muy feliz " +
+    "de llegar a este momento tan especial de mi vida. Ahora empieza un " +
+    "camino lleno de sueños e ilusiones que, con mucha fe, humildad y " +
+    "esperanza, deseo cumplir. Quisiera, con inmensa alegría, compartir " +
+    "este comienzo de esta bella etapa junto a todos ustedes.";
+
+const pedido =
+    "Tu presencia es muy importante para mí. Por favor, confirma tu " +
+    "asistencia para compartir juntos este día tan especial.";
+
+const despedida = "¡Los espero con mucho cariño!";
+const textoBoton = "Confirmar asistencia";
+// ──────────────────────────────────────────────────────────────
+---
+
+<section id="despedida" class="despedida-mar">
+    <!-- El ramo, arriba de la tarjeta -->
+    <img
+        id="des-ramo"
+        src="/imagenes/florseparador.png"
+        alt=""
+        width="723"
+        height="310"
+        aria-hidden="true"
+        class="ramo select-none"
+    />
+
+    <div id="des-tarjeta" class="tarjeta">
+        <!-- Las cuatro esquinas marcadas -->
+        <span class="esquina esquina-si" aria-hidden="true"></span>
+        <span class="esquina esquina-sd" aria-hidden="true"></span>
+        <span class="esquina esquina-ii" aria-hidden="true"></span>
+        <span class="esquina esquina-id" aria-hidden="true"></span>
+
+        <p id="des-mensaje" class="mensaje">{mensaje}</p>
+
+        <!-- El filete: dos rayas que se desvanecen y la conchita -->
+        <div id="des-filete" class="filete" aria-hidden="true">
+            <span class="filete-raya"></span>
+            <span class="filete-concha"><Caracola /></span>
+            <span class="filete-raya filete-raya-der"></span>
+        </div>
+
+        <p id="des-pedido" class="pedido">{pedido}</p>
+
+        <div id="des-botones" class="botones">
+            <!-- El atributo es lo que engancha el modal: no hace falta
+                 que este botón conozca su id. -->
+            <button
+                type="button"
+                class="boton"
+                data-abrir-confirmacion
+            >
+                <svg viewBox="0 0 24 24" class="tilde" aria-hidden="true">
+                    <path
+                        d="M4.5 12.5 9.5 17.5 19.5 6.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+                <span>{textoBoton}</span>
+            </button>
+        </div>
+
+        <p id="des-saludo" class="saludo">{despedida}</p>
+    </div>
+
+    <ModalConfirmar invitado={invitado} pases={pases} />
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .despedida-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 9cqw 5cqw 12cqw;
+        container-type: inline-size;
+        color-scheme: only light;
+        text-align: center;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+        --oro-fuerte: #b8912f;
+    }
+
+    /* ── El ramo ────────────────────────────────────────────────
+       El PNG trae su propio aire transparente abajo, así que el margen
+       se resta en vez de sumarse. */
+    .ramo {
+        width: 62cqw;
+        height: auto;
+        display: block;
+        margin-bottom: -2cqw;
+    }
+
+    /* ── La tarjeta ─────────────────────────────────────────────
+       Misma que el calendario y el contador. El fondo claro va como
+       imagen (un degradado de un solo color) y no como color plano:
+       el modo oscuro forzado de algunos celulares oscurece los colores
+       pero respeta las imágenes. */
+    .tarjeta {
+        position: relative;
+        width: 100%;
+        padding: 8cqw 6cqw;
+        border: 0.4cqw solid var(--oro);
+        border-radius: 5cqw;
+        background-image: linear-gradient(#fdfaf4, #fdfaf4);
+        box-shadow: 0 8px 22px rgba(28, 62, 92, 0.14);
+    }
+
+    /* ── Las esquinas ───────────────────────────────────────────
+       Sólo dos bordes cada una: es lo que dibuja la escuadra. */
+    .esquina {
+        position: absolute;
+        width: 9cqw;
+        height: 9cqw;
+        border: 0 solid var(--oro);
+        pointer-events: none;
+    }
+
+    .esquina-si {
+        top: 2cqw;
+        left: 2cqw;
+        border-top-width: 2px;
+        border-left-width: 2px;
+        border-top-left-radius: 2.5cqw;
+    }
+
+    .esquina-sd {
+        top: 2cqw;
+        right: 2cqw;
+        border-top-width: 2px;
+        border-right-width: 2px;
+        border-top-right-radius: 2.5cqw;
+    }
+
+    .esquina-ii {
+        bottom: 2cqw;
+        left: 2cqw;
+        border-bottom-width: 2px;
+        border-left-width: 2px;
+        border-bottom-left-radius: 2.5cqw;
+    }
+
+    .esquina-id {
+        bottom: 2cqw;
+        right: 2cqw;
+        border-bottom-width: 2px;
+        border-right-width: 2px;
+        border-bottom-right-radius: 2.5cqw;
+    }
+
+    /* ── Los textos ─────────────────────────────────────────────── */
+    .mensaje,
+    .pedido {
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        /* Mismo cuerpo y mismo azul que los nombres de los padres.
+           El interlineado sí es mayor, a propósito: allá son dos
+           nombres sueltos y acá un párrafo de varios renglones, que
+           con el aire justo se lee apretado. */
+        font-size: 5.6cqw;
+        line-height: 1.8;
+        color: var(--azul-suave);
+    }
+
+    .pedido {
+        margin-top: 4cqw;
+    }
+
+    .saludo {
+        margin-top: 6cqw;
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 7cqw;
+        line-height: 1.35;
+        color: var(--azul);
+    }
+
+    /* ── El filete ──────────────────────────────────────────────── */
+    .filete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5cqw;
+        margin-top: 4cqw;
+    }
+
+    .filete-raya {
+        display: block;
+        width: 14cqw;
+        height: 1px;
+        background-image: linear-gradient(
+            to right,
+            transparent,
+            var(--oro-fuerte)
+        );
+    }
+
+    .filete-raya-der {
+        background-image: linear-gradient(
+            to left,
+            transparent,
+            var(--oro-fuerte)
+        );
+    }
+
+    .filete-concha {
+        flex: 0 0 auto;
+        display: block;
+        width: 7cqw;
+    }
+
+    /* ── El botón de confirmar ──────────────────────────────────
+       Azul lleno con la letra en crema: es la acción de la sección y
+       tiene que separarse del resto, que va sobre fondo claro. */
+    .botones {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2.5cqw;
+        margin-top: 5cqw;
+    }
+
+    .boton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5cqw;
+        width: 100%;
+        max-width: 66cqw;
+        padding: 3.2cqw 5cqw;
+        border-radius: 2.6cqw;
+        background-image: linear-gradient(var(--azul-suave), var(--azul));
+        box-shadow: 0 5px 14px rgba(28, 62, 92, 0.28);
+        border: 0;
+        cursor: pointer;
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 5cqw;
+        line-height: 1.2;
+        color: #fdfaf4;
+        white-space: nowrap;
+        transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    .boton:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(28, 62, 92, 0.36);
+    }
+
+    .tilde {
+        flex: none;
+        width: 5.4cqw;
+        height: 5.4cqw;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("despedida");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // Como en el modelo: todo entra casi a la vez, no en cascada.
+        entrar("#des-ramo", {
+            y: -24,
+            scale: 0.85,
+            duration: 0.9,
+            ease: "back.out(1.5)",
+        });
+        entrar("#des-tarjeta", { y: 34, scale: 0.96, duration: 0.9 });
+        entrar("#des-mensaje", { y: 22, duration: 0.9 });
+        entrar("#des-filete", {
+            scale: 0.5,
+            duration: 0.9,
+            ease: "back.out(1.5)",
+        });
+        entrar("#des-pedido", { y: 16, duration: 0.9 });
+        entrar("#des-botones", { y: 16, scale: 0.92, duration: 0.9 });
+        entrar("#des-saludo", {
+            scale: 0.9,
+            duration: 1,
+            delay: 0.15,
+            ease: "back.out(1.6)",
+        });
+
+        /* La conchita del filete late despacio, como el corazón del
+           modelo: el gesto que dice "acá hay algo". */
+        const concha = document.getElementById("des-filete");
+        if (concha) {
+            gsap.to(concha.querySelector(".filete-concha"), {
+                scale: 1.18,
+                duration: 1.6,
+                ease: "sine.inOut",
+                yoyo: true,
+                repeat: -1,
+                delay: 1,
+            });
+        }
+    });
+</script>

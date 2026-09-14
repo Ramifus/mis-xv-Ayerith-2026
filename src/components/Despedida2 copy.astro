@@ -1,0 +1,296 @@
+---
+// src/components/Despedida2.astro — El cierre de la invitación.
+//
+// Es la última sección: el agradecimiento sobre el papel de arena y,
+// al pie, el mar en movimiento. Tres capas de olas corriendo a
+// distinta velocidad, unas burbujas subiendo y nada más.
+//
+// Las olas van dibujadas en CSS, no como imagen: son un mosaico SVG
+// que se repite a lo ancho y se anima corriendo el fondo justo un
+// mosaico. Al ser el dibujo cíclico, el salto del final al principio
+// no se ve, y no hay que descargar nada.
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+// En Great Vibes va sin mayúsculas forzadas: esa cursiva no las tolera
+const gracias = "¡Gracias!";
+const texto = "Por ser parte de este sueño y acompañarme en este día.";
+const nombre = "Ayerith";
+const fecha = "19 · Diciembre · 2026";
+// ──────────────────────────────────────────────────────────────
+
+// Las burbujas: posición a lo ancho, tamaño y cuándo arranca cada una.
+// Se arman acá para no escribir ocho span a mano.
+const burbujas = [
+    { x: 8, tam: 2.2, demora: 0, duracion: 7 },
+    { x: 19, tam: 1.4, demora: 1.8, duracion: 9 },
+    { x: 31, tam: 2.8, demora: 3.4, duracion: 6.5 },
+    { x: 44, tam: 1.6, demora: 0.9, duracion: 8.5 },
+    { x: 57, tam: 2.4, demora: 2.6, duracion: 7.5 },
+    { x: 69, tam: 1.3, demora: 4.2, duracion: 9.5 },
+    { x: 81, tam: 2.6, demora: 1.3, duracion: 6.8 },
+    { x: 92, tam: 1.8, demora: 3.9, duracion: 8.2 },
+];
+---
+
+<section id="despedida2" class="cierre-mar">
+    <div class="contenido">
+        <p id="cie-gracias" class="gracias">{gracias}</p>
+        <p id="cie-texto" class="texto">{texto}</p>
+        <p id="cie-nombre" class="nombre">{nombre}</p>
+        <p id="cie-fecha" class="fecha">{fecha}</p>
+    </div>
+
+    <!-- El mar del pie -->
+    <div class="mar" aria-hidden="true">
+        <!-- Las burbujas suben desde el agua -->
+        {
+            burbujas.map((b) => (
+                <span
+                    class="burbuja"
+                    style={`left:${b.x}%;width:${b.tam}cqw;height:${b.tam}cqw;animation-delay:${b.demora}s;animation-duration:${b.duracion}s`}
+                />
+            ))
+        }
+
+        <!-- Tres capas: la de atrás es la más clara y la más lenta -->
+        <span class="ola ola-fondo"></span>
+        <span class="ola ola-medio"></span>
+        <span class="ola ola-frente"></span>
+    </div>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .cierre-mar {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        container-type: inline-size;
+        color-scheme: only light;
+        text-align: center;
+        /* El relleno de abajo es el lugar que ocupa el mar */
+        padding: 10cqw 7cqw 40cqw;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro-fuerte: #b8912f;
+        /* El alto del mar, en un solo lugar: lo usan las tres capas y
+           las burbujas, y tienen que coincidir. */
+        --alto-mar: 34cqw;
+    }
+
+    .contenido {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ── Los textos ─────────────────────────────────────────────
+       Great Vibes no tolera mayúsculas forzadas ni espaciado entre
+       letras: va tal cual, con su propio interlineado. */
+    .gracias {
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 16cqw;
+        line-height: 1.25;
+        color: var(--oro-fuerte);
+    }
+
+    .texto {
+        margin-top: 2cqw;
+        padding: 0 4cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 5.4cqw;
+        line-height: 1.6;
+        color: var(--azul-suave);
+        text-wrap: balance;
+    }
+
+    .nombre {
+        margin-top: 4cqw;
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 18cqw;
+        line-height: 1.15;
+        color: var(--azul);
+    }
+
+    .fecha {
+        margin-top: 1cqw;
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 4.6cqw;
+        letter-spacing: 0.06em;
+        /* La versalita abierta corre el renglón a la izquierda: se
+           compensa con la misma sangría de un lado. */
+        text-indent: 0.06em;
+        line-height: 1.3;
+        color: var(--oro-fuerte);
+        /* Cifras de caja alta: las de estilo antiguo bailan de altura */
+        font-variant-numeric: lining-nums;
+    }
+
+    /* ── El mar ─────────────────────────────────────────────────── */
+    .mar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--alto-mar);
+        pointer-events: none;
+    }
+
+    /* Cada capa es el mismo mosaico de ola repetido a lo ancho. La
+       animación corre el fondo exactamente un mosaico: como el dibujo
+       cierra donde empieza, el salto no se ve. */
+    .ola {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-repeat: repeat-x;
+        background-position: 0 bottom;
+        background-size: var(--paso) 100%;
+        animation-name: correr-ola;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+    }
+
+    .ola-fondo {
+        height: 76%;
+        --paso: 62cqw;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 6 50 20 T100 20 T150 20 T200 20 V40 H0 Z' fill='%23bfe0ee'/%3E%3C/svg%3E");
+        animation-duration: 19s;
+    }
+
+    .ola-medio {
+        height: 58%;
+        --paso: 46cqw;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 6 50 20 T100 20 T150 20 T200 20 V40 H0 Z' fill='%237fbcd8'/%3E%3C/svg%3E");
+        animation-duration: 13s;
+        animation-direction: reverse;
+    }
+
+    .ola-frente {
+        height: 38%;
+        --paso: 34cqw;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q25 6 50 20 T100 20 T150 20 T200 20 V40 H0 Z' fill='%232f5b82'/%3E%3C/svg%3E");
+        animation-duration: 9s;
+    }
+
+    /* El recorrido es exactamente un mosaico. Sale de la misma
+       variable que el tamaño del mosaico, así no pueden despegarse: si
+       el recorrido no fuera un múltiplo exacto, al reiniciar el bucle
+       se vería un salto. */
+    @keyframes correr-ola {
+        from {
+            background-position-x: 0;
+        }
+        to {
+            background-position-x: calc(var(--paso) * -1);
+        }
+    }
+
+    /* ── Las burbujas ───────────────────────────────────────────
+       Suben desde adentro del agua y se apagan antes de llegar al
+       texto. */
+    .burbuja {
+        position: absolute;
+        bottom: 6%;
+        border-radius: 9999px;
+        background-color: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        opacity: 0;
+        animation-name: subir-burbuja;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+    }
+
+    @keyframes subir-burbuja {
+        0% {
+            transform: translateY(0) scale(0.6);
+            opacity: 0;
+        }
+        15% {
+            opacity: 0.9;
+        }
+        80% {
+            opacity: 0.5;
+        }
+        100% {
+            transform: translateY(-26cqw) scale(1.1);
+            opacity: 0;
+        }
+    }
+
+    /* Con el movimiento reducido el mar se queda quieto, pero se
+       sigue viendo: no desaparece la sección. */
+    @media (prefers-reduced-motion: reduce) {
+        .ola,
+        .burbuja {
+            animation: none;
+        }
+
+        .burbuja {
+            opacity: 0.6;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("despedida2");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+
+           Las olas NO se tocan desde acá: van en CSS y corren solas,
+           así el mar ya está en movimiento cuando el texto aparece.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 88%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        entrar("#cie-gracias", {
+            y: -20,
+            scale: 0.9,
+            duration: 1,
+            ease: "back.out(1.5)",
+        });
+        entrar("#cie-texto", { y: 16, duration: 0.9, delay: 0.25 });
+        entrar("#cie-nombre", {
+            scale: 0.85,
+            duration: 1,
+            delay: 0.45,
+            ease: "back.out(1.5)",
+        });
+        entrar("#cie-fecha", { y: 12, duration: 0.8, delay: 0.7 });
+    });
+</script>

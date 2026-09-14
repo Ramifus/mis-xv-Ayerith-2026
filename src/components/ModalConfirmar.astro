@@ -1,0 +1,433 @@
+---
+// src/components/ModalConfirmar.astro — La ventana de confirmación.
+//
+// Muestra el nombre del invitado, sus pases y el botón de confirmar.
+// No manda nada todavía: es sólo el diseño, el guardado en la base va
+// después (está marcado en el script con ⚠️).
+//
+// No trae botón propio: lo abre cualquier elemento de la página que
+// lleve data-abrir-confirmacion. Así el disparador puede vivir donde
+// convenga —hoy en la despedida— sin que este componente sepa dónde.
+//
+// Es un <dialog> del navegador, no un div con position fixed: así
+// viene gratis el foco atrapado adentro, el Escape para cerrar, el
+// fondo oscurecido y que el resto de la página quede inerte. Escrito a
+// mano, todo eso se olvida y el modal se navega por detrás con el
+// teclado.
+//
+//   concha.png → la medalla de arriba
+import { frasePases, fraseEspera } from "../scripts/pases";
+
+export interface Props {
+    invitado?: string;
+    pases?: number;
+}
+
+const { invitado = "Familia Rodríguez Fernández", pases = 2 } = Astro.props;
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = "Confirmar asistencia";
+const reservado = "Hemos reservado";
+const textoConfirmar = "Sí, confirmo mi asistencia";
+const textoCerrar = "Ahora no";
+const gracias = "¡Gracias por confirmar!";
+const textoListo = "Cerrar";
+// ──────────────────────────────────────────────────────────────
+---
+
+<dialog id="modal-confirmar" class="modal" aria-labelledby="modal-titulo">
+    <div class="caja">
+        <!-- La medalla, montada en el borde de arriba -->
+        <span class="medalla" aria-hidden="true">
+            <img
+                src="/imagenes/concha.png"
+                alt=""
+                width="356"
+                height="296"
+                class="medalla-img select-none"
+            />
+        </span>
+
+        <button
+            id="mcf-cerrar-x"
+            type="button"
+            class="cerrar-x"
+            aria-label="Cerrar"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    d="M6 6 18 18M18 6 6 18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"></path>
+            </svg>
+        </button>
+
+        <!-- Lo que se ve antes de confirmar -->
+        <div id="mcf-pregunta">
+            <p id="modal-titulo" class="titulo">{titulo}</p>
+
+            <!--
+               El nombre NO se fuerza a un solo renglón: uno largo baja
+               de línea. Achicarlo hasta que entre lo vuelve ilegible.
+            -->
+            <p class="invitado">{invitado}</p>
+
+            <div class="filete" aria-hidden="true">
+                <span class="filete-raya"></span>
+                <span class="filete-punto"></span>
+                <span class="filete-raya filete-raya-der"></span>
+            </div>
+
+            <p class="reservado">
+                {reservado} <strong>{pases}</strong> {frasePases(pases)}
+            </p>
+
+            <button id="mcf-confirmar" type="button" class="boton">
+                {textoConfirmar}
+            </button>
+
+            <button id="mcf-cerrar" type="button" class="cerrar-texto">
+                {textoCerrar}
+            </button>
+        </div>
+
+        <!-- Lo que se ve después de confirmar -->
+        <div id="mcf-gracias" hidden>
+            <span class="sello" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M4.5 12.5 9.5 17.5 19.5 6.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"></path>
+                </svg>
+            </span>
+
+            <p class="gracias-titulo">{gracias}</p>
+            <p class="gracias-texto">{fraseEspera(pases)}</p>
+
+            <button id="mcf-listo" type="button" class="boton">
+                {textoListo}
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<style>
+    /* ── El modal ───────────────────────────────────────────────
+       El <dialog> trae borde, relleno y márgenes propios del navegador:
+       se limpian y se centra a mano. */
+    .modal {
+        width: min(88vw, 380px);
+        max-height: 88vh;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        overflow: visible;
+        color-scheme: only light;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+        --oro-fuerte: #b8912f;
+        --crema: #fdfaf4;
+    }
+
+    .modal::backdrop {
+        background-color: rgba(20, 45, 68, 0.55);
+        backdrop-filter: blur(3px);
+    }
+
+    /* La caja es la misma tarjeta del resto de la invitación: crema con
+       borde dorado. El fondo va como imagen (un degradado de un solo
+       color) y no como color plano, porque el modo oscuro forzado de
+       algunos celulares oscurece los colores pero respeta las
+       imágenes. */
+    .caja {
+        position: relative;
+        /* Se mide a sí misma: el modal no vive dentro de la columna, así
+           que los cqw de adentro tienen que salir de acá. */
+        container-type: inline-size;
+        margin-top: 34px;
+        padding: 46px 26px 26px;
+        border: 2px solid var(--oro);
+        border-radius: 26px;
+        background-image: linear-gradient(#fdfaf4, #fdfaf4);
+        box-shadow: 0 18px 44px rgba(20, 45, 68, 0.4);
+        text-align: center;
+    }
+
+    /* Entra creciendo, no de golpe */
+    .modal[open] .caja {
+        animation: entrar-modal 0.32s ease-out;
+    }
+
+    @keyframes entrar-modal {
+        from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .modal[open] .caja {
+            animation: none;
+        }
+    }
+
+    /* ── La medalla ─────────────────────────────────────────────
+       Centrada con "left: 50%" y el ancho repartido con el margen
+       negativo, no con transform: la animación de entrada usa
+       transform y lo pisaría. */
+    .medalla {
+        position: absolute;
+        top: -34px;
+        left: 50%;
+        margin-left: -34px;
+        width: 68px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--oro);
+        border-radius: 9999px;
+        background-image: linear-gradient(#fdfaf4, #f4ecdc);
+        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.25);
+    }
+
+    .medalla-img {
+        display: block;
+        width: 62%;
+        height: auto;
+    }
+
+    /* ── La cruz de cerrar ──────────────────────────────────────
+       44px de lado: el mínimo para que un dedo le acierte sin pelear. */
+    .cerrar-x {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 9999px;
+        background: transparent;
+        color: var(--oro-fuerte);
+        cursor: pointer;
+    }
+
+    .cerrar-x svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    /* ── Lo de adentro ──────────────────────────────────────────── */
+    .titulo {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 5.8cqw;
+        letter-spacing: 0.1em;
+        /* La versalita abierta corre el renglón a la izquierda: se
+           compensa con la misma sangría de un lado. */
+        text-indent: 0.1em;
+        text-transform: uppercase;
+        line-height: 1.3;
+        color: var(--oro-fuerte);
+    }
+
+    /* Great Vibes no tolera mayúsculas forzadas ni espaciado entre
+       letras. Si el nombre es largo baja de renglón: no se achica. */
+    .invitado {
+        /* Separado del renglón "CONFIRMAR ASISTENCIA": Great Vibes
+           trae las astas muy altas y con poco margen se le trepan. */
+        margin-top: 4cqw;
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 12cqw;
+        line-height: 1.25;
+        color: var(--azul);
+        text-wrap: balance;
+    }
+
+    .filete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5cqw;
+        margin-top: 3cqw;
+    }
+
+    .filete-raya {
+        display: block;
+        width: 20cqw;
+        height: 1px;
+        background-image: linear-gradient(to right, transparent, var(--oro));
+    }
+
+    .filete-raya-der {
+        background-image: linear-gradient(to left, transparent, var(--oro));
+    }
+
+    .filete-punto {
+        display: block;
+        width: 2.6cqw;
+        height: 2.6cqw;
+        border-radius: 9999px;
+        background-color: var(--oro-fuerte);
+    }
+
+    .reservado {
+        margin-top: 3cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 7cqw;
+        line-height: 1.5;
+        color: var(--azul-suave);
+    }
+
+    .reservado strong {
+        font-weight: 700;
+        font-size: 1.35em;
+        color: var(--azul);
+        /* Cifras de caja alta: las de estilo antiguo bailan de altura */
+        font-variant-numeric: lining-nums;
+    }
+
+    /* ── Los botones ────────────────────────────────────────────
+       Azul lleno con la letra en crema: la acción se separa del resto,
+       que va sobre fondo claro. */
+    .boton {
+        display: block;
+        width: 100%;
+        margin-top: 5cqw;
+        padding: 3.4cqw 4cqw;
+        border: 0;
+        border-radius: 9999px;
+        background-image: linear-gradient(var(--azul-suave), var(--azul));
+        box-shadow: 0 5px 14px rgba(28, 62, 92, 0.28);
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 6.8cqw;
+        line-height: 1.3;
+        color: var(--crema);
+        cursor: pointer;
+        transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    .boton:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 20px rgba(28, 62, 92, 0.36);
+    }
+
+    .cerrar-texto {
+        margin-top: 2.5cqw;
+        padding: 2cqw;
+        border: 0;
+        background: transparent;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 6cqw;
+        color: var(--azul-suave);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+    }
+
+    /* ── El agradecimiento ──────────────────────────────────────── */
+    .sello {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 23cqw;
+        height: 23cqw;
+        margin: 0 auto 3cqw;
+        border-radius: 9999px;
+        background-image: linear-gradient(var(--oro), var(--oro-fuerte));
+        color: var(--crema);
+        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.25);
+    }
+
+    .sello svg {
+        width: 52%;
+        height: auto;
+    }
+
+    .gracias-titulo {
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 15cqw;
+        line-height: 1.25;
+        color: var(--azul);
+    }
+
+    .gracias-texto {
+        margin-top: 1cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 7cqw;
+        line-height: 1.5;
+        color: var(--azul-suave);
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const modal = document.getElementById(
+            "modal-confirmar",
+        ) as HTMLDialogElement | null;
+        if (!modal) return;
+
+        const pregunta = document.getElementById("mcf-pregunta");
+        const gracias = document.getElementById("mcf-gracias");
+
+        const abrir = () => {
+            // Siempre se abre en la pregunta, aunque ya se haya
+            // confirmado antes en esta misma visita
+            pregunta?.removeAttribute("hidden");
+            gracias?.setAttribute("hidden", "");
+            modal.showModal();
+        };
+
+        const cerrar = () => modal.close();
+
+        /* El disparador no vive acá: es cualquier elemento de la página
+           con data-abrir-confirmacion. Así el botón puede estar donde
+           convenga sin que este componente lo tenga que conocer. */
+        document
+            .querySelectorAll("[data-abrir-confirmacion]")
+            .forEach((boton) => boton.addEventListener("click", abrir));
+
+        document.getElementById("mcf-cerrar-x")?.addEventListener("click", cerrar);
+        document.getElementById("mcf-cerrar")?.addEventListener("click", cerrar);
+        document.getElementById("mcf-listo")?.addEventListener("click", cerrar);
+
+        document.getElementById("mcf-confirmar")?.addEventListener("click", () => {
+            // ⚠️ Acá va el guardado en la base. Por ahora sólo cambia lo
+            // que se ve: no se manda nada a ningún lado.
+            pregunta?.setAttribute("hidden", "");
+            gracias?.removeAttribute("hidden");
+        });
+
+        // Tocar el fondo oscuro cierra. El clic en el <dialog> llega
+        // sólo cuando cae fuera de la caja, así que alcanza con mirar
+        // si el destino es el propio dialog.
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) cerrar();
+        });
+    });
+</script>

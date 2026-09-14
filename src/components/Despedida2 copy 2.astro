@@ -1,0 +1,239 @@
+---
+// src/components/Despedida2.astro — El cierre de la invitación.
+//
+// Es la contratapa de NombresFlores: el mismo armado, la misma tiara y
+// la misma vara, pero sin la foto y sobre el otro papel del mar. La
+// invitación abre y cierra con una hoja del mar, y en el medio va todo
+// lo demás.
+//
+//   fondomar2.webp → el papel con la orilla, la espuma y los caracoles
+//                    (el de la portada es fondomar.webp: son distintos
+//                     a propósito, para que no se vean repetidos)
+//   corona.png     → la tiara, arriba del agradecimiento
+//   separador.png  → la vara con la concha
+//
+// El borde de papel cortado va arriba y no abajo: en la portada el
+// filo despide la hoja, acá la recibe.
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+//
+// ── DATOS EDITABLES ───────────────────────────────────────────
+// En Great Vibes va sin mayúsculas forzadas: esa cursiva no las tolera
+const gracias = "¡Gracias!";
+const texto = "Por ser parte de este sueño y acompañarme en este día.";
+const nombre = "Ayerith";
+// ──────────────────────────────────────────────────────────────
+---
+
+<section id="despedida2" class="cierre-mar">
+    <!-- La tiara, arriba de todo -->
+    <img
+        id="cie-corona"
+        src="/imagenes/corona.png"
+        alt=""
+        width="1790"
+        height="890"
+        aria-hidden="true"
+        class="corona select-none"
+    />
+
+    <!-- El agradecimiento -->
+    <h2 id="cie-gracias" class="gracias">{gracias}</h2>
+
+    <!-- Vara con la concha -->
+    <img
+        id="cie-separador"
+        src="/imagenes/separador.png"
+        alt=""
+        width="746"
+        height="194"
+        aria-hidden="true"
+        class="separador select-none"
+    />
+
+    <p id="cie-texto" class="texto">{texto}</p>
+
+    <!-- La firma -->
+    <p id="cie-nombre" class="nombre">{nombre}</p>
+</section>
+
+<style>
+    /* ── La hoja ────────────────────────────────────────────────
+       El fondo del mar se pone acá, igual que en la portada: son las
+       dos únicas secciones que lo llevan. Se mide a sí misma
+       (container-type) para que todo lo de adentro vaya en cqw. */
+    .cierre-mar {
+        position: relative;
+        width: 100%;
+        /* Menos alta que la portada: es un cierre, no una tapa, y no
+           necesita ocupar la pantalla entera. */
+        min-height: 84svh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* El bloque va centrado en la hoja: lo que sobra de alto se
+           reparte igual arriba y abajo, así no queda un hueco muerto de
+           un solo lado en pantallas de distinto alto. */
+        justify-content: center;
+        padding: 11cqw 8cqw 9cqw;
+        container-type: inline-size;
+        /* El modo oscuro forzado oscurece colores pero respeta las
+           imágenes: por eso el papel entra como imagen, no como color. */
+        color-scheme: only light;
+        background-image: url("/imagenes/fondomar2.webp");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        text-align: center;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro-fuerte: #b8912f;
+    }
+
+    /* ── El borde de arriba: papel cortado ──────────────────────
+       El mismo filo irregular de la portada, espejado: allá cierra la
+       hoja por abajo, acá la abre por arriba. Los picos son chicos
+       (4 a 22 px) a propósito: de cerca se nota el corte, de lejos se
+       lee como un papel fino, no como un desgarro. */
+    .cierre-mar {
+        clip-path: polygon(
+            0% 15px,
+            5% 9px,
+            10% 20px,
+            15% 4px,
+            20% 12px,
+            25% 20px,
+            30% 8px,
+            35% 16px,
+            40% 5px,
+            45% 19px,
+            50% 10px,
+            55% 21px,
+            60% 7px,
+            65% 17px,
+            70% 4px,
+            75% 11px,
+            80% 22px,
+            85% 9px,
+            90% 20px,
+            95% 6px,
+            100% 18px,
+            100% 100%,
+            0% 100%
+        );
+        /* La sombra sigue la forma del corte (drop-shadow, no
+           box-shadow) y va hacia arriba, que es donde está el filo. */
+        filter: drop-shadow(0 -3px 5px rgba(28, 62, 92, 0.18));
+    }
+
+    /* ── La tiara ───────────────────────────────────────────────── */
+    .corona {
+        width: 42cqw;
+        height: auto;
+        filter: drop-shadow(0 6px 14px rgba(28, 62, 92, 0.28));
+    }
+
+    /* ── El agradecimiento ──────────────────────────────────────
+       Great Vibes, la misma cursiva del nombre de la portada: no
+       tolera mayúsculas forzadas ni espaciado entre letras. */
+    .gracias {
+        /* Separada de la tiara: la corona más grande le quedaba encima
+           y las astas altas de Great Vibes la rozaban. */
+        margin-top: 8cqw;
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 20cqw;
+        line-height: 1.15;
+        color: var(--azul);
+    }
+
+    /* ── La vara ────────────────────────────────────────────────
+       El PNG viene sobre blanco: multiplicar lo funde con el papel. */
+    .separador {
+        width: 52cqw;
+        height: auto;
+        margin-top: 3cqw;
+        mix-blend-mode: multiply;
+    }
+
+    /* ── El texto ───────────────────────────────────────────────── */
+    .texto {
+        margin-top: 5cqw;
+        padding: 0 4cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 6cqw;
+        line-height: 1.6;
+        color: var(--azul-suave);
+        text-wrap: balance;
+    }
+
+    /* ── La firma ───────────────────────────────────────────────
+       Más chica que el agradecimiento y en oro: así se lee como la
+       firma al pie de una carta y no compite con el renglón grande. */
+    .nombre {
+        margin-top: 5cqw;
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 18cqw;
+        line-height: 1.15;
+        color: var(--oro-fuerte);
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("despedida2");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 88%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // La misma secuencia que la portada: la tiara baja, el renglón
+        // grande crece, la vara se abre desde el centro y la firma
+        // llega al final.
+        entrar("#cie-corona", { y: -34, duration: 1 });
+        entrar("#cie-gracias", {
+            scale: 0.82,
+            duration: 1,
+            delay: 0.35,
+            ease: "back.out(1.5)",
+        });
+        entrar("#cie-separador", { scaleX: 0.4, duration: 0.8, delay: 0.7 });
+        entrar("#cie-texto", { y: 16, duration: 0.9, delay: 0.9 });
+        entrar("#cie-nombre", {
+            scale: 0.86,
+            duration: 1,
+            delay: 1.1,
+            ease: "back.out(1.4)",
+        });
+    });
+</script>

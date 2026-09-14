@@ -1,0 +1,309 @@
+---
+// src/components/Pase2.astro — La tarjeta del invitado y sus pases.
+//
+// Tarjeta azul sobre el papel de arena, con la conchita dorada montada
+// en el borde de arriba, el nombre del invitado, cuántos pases tiene y
+// un monito por cada uno.
+//
+//   concha.png → la medalla de arriba
+//
+// El nombre y la cantidad llegan por prop desde las invitaciones
+// personalizadas; los valores de acá son sólo de muestra.
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+import { frasePases } from "../scripts/pases";
+
+export interface Props {
+    invitado?: string;
+    pases?: number;
+}
+
+const { invitado = "Familia Rodríguez Fernández", pases = 2 } = Astro.props;
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const encabezado = "CON MUCHO CARIÑO PARA";
+const reservado = "Hemos reservado";
+// ──────────────────────────────────────────────────────────────
+
+// Un monito por pase, del mismo número: nunca pueden desincronizarse
+const monitos = Array.from({ length: Math.max(pases, 0) });
+---
+
+<section id="pase" class="pase-mar">
+    <div id="pas-tarjeta" class="tarjeta">
+        <!-- La medalla, montada en el borde de arriba -->
+        <span class="medalla" aria-hidden="true">
+            <img
+                src="/imagenes/concha.png"
+                alt=""
+                width="356"
+                height="296"
+                class="medalla-img select-none"
+            />
+        </span>
+
+        <p class="encabezado">{encabezado}</p>
+
+        <!--
+           El nombre NO se fuerza a un solo renglón: un "Familia
+           Rodríguez Fernández" baja de línea. Achicarlo hasta que entre
+           lo vuelve ilegible, que es lo que se quiere evitar.
+        -->
+        <p class="invitado">{invitado}</p>
+
+        <div class="filete" aria-hidden="true">
+            <span class="filete-raya"></span>
+            <span class="filete-punto"></span>
+            <span class="filete-raya filete-raya-der"></span>
+        </div>
+
+        <p class="reservado">{reservado}</p>
+        <p class="numero">{pases}</p>
+        <p class="honor">{frasePases(pases)}</p>
+
+        <div class="monitos" aria-hidden="true">
+            {
+                monitos.map(() => (
+                    <span class="monito">
+                        <svg viewBox="0 0 24 24" class="monito-svg">
+                            <circle cx="12" cy="8.4" r="3.9" fill="currentColor" />
+                            <path
+                                d="M4.6 20.4c0-4.1 3.3-6.6 7.4-6.6s7.4 2.5 7.4 6.6z"
+                                fill="currentColor"
+                            />
+                        </svg>
+                    </span>
+                ))
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .pase-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 9cqw 4cqw;
+        container-type: inline-size;
+        color-scheme: only light;
+        text-align: center;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+        --oro-fuerte: #b8912f;
+        --crema: #fdfaf4;
+    }
+
+    /* ── La tarjeta ─────────────────────────────────────────────
+       La misma del calendario, el contador y la despedida: crema con
+       borde dorado. El fondo va como imagen (un degradado de un solo
+       color) y no como color plano, porque el modo oscuro forzado de
+       algunos celulares oscurece los colores pero respeta las
+       imágenes.
+
+       El margen de arriba es el lugar que ocupa la media medalla que
+       sobresale: sin él, se montaría sobre la sección anterior. */
+    .tarjeta {
+        position: relative;
+        width: 100%;
+        max-width: 92cqw;
+        margin-top: 10cqw;
+        padding: 15cqw 6cqw 9cqw;
+        border: 0.4cqw solid var(--oro);
+        border-radius: 7cqw;
+        background-image: linear-gradient(#fdfaf4, #fdfaf4);
+        box-shadow: 0 8px 22px rgba(28, 62, 92, 0.14);
+    }
+
+    /* ── La medalla ─────────────────────────────────────────────
+       Centrada con "left: 50%" y el ancho repartido con el margen
+       negativo, no con transform: así queda libre por si más adelante
+       se le anima algo encima. */
+    .medalla {
+        position: absolute;
+        top: -10cqw;
+        left: 50%;
+        margin-left: -10cqw;
+        width: 20cqw;
+        height: 20cqw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0.4cqw solid var(--oro);
+        border-radius: 9999px;
+        background-image: linear-gradient(#fdfaf4, #f4ecdc);
+        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.2);
+    }
+
+    .medalla-img {
+        display: block;
+        width: 62%;
+        height: auto;
+    }
+
+    /* ── Los textos ─────────────────────────────────────────────── */
+    .encabezado {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        /* Cuerpo y espaciado ajustados para que "CON MUCHO CARIÑO
+           PARA" entre en un renglón: partido en dos pierde el aire de
+           encabezado y se lee como otra frase más. */
+        font-size: 3.8cqw;
+        letter-spacing: 0.1em;
+        /* La versalita abierta corre el renglón a la izquierda: se
+           compensa con la misma sangría de un lado. */
+        text-indent: 0.1em;
+        white-space: nowrap;
+        line-height: 1.3;
+        color: var(--oro-fuerte);
+    }
+
+    /* Great Vibes no tolera mayúsculas forzadas ni espaciado entre
+       letras. Si el nombre es largo baja de renglón: no se achica. */
+    .invitado {
+        margin-top: 2.5cqw;
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 10cqw;
+        line-height: 1.25;
+        color: var(--azul);
+        text-wrap: balance;
+    }
+
+    /* ── El filete ──────────────────────────────────────────────── */
+    .filete {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2cqw;
+        margin-top: 4cqw;
+    }
+
+    .filete-raya {
+        display: block;
+        width: 14cqw;
+        height: 1px;
+        background-image: linear-gradient(to right, transparent, var(--oro));
+    }
+
+    .filete-raya-der {
+        background-image: linear-gradient(to left, transparent, var(--oro));
+    }
+
+    .filete-punto {
+        display: block;
+        width: 1.6cqw;
+        height: 1.6cqw;
+        border-radius: 9999px;
+        background-color: var(--oro-fuerte);
+    }
+
+    .reservado,
+    .honor {
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 5.4cqw;
+        line-height: 1.4;
+        color: var(--azul-suave);
+    }
+
+    .reservado {
+        margin-top: 4cqw;
+    }
+
+    .numero {
+        margin-top: 1cqw;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 20cqw;
+        line-height: 1;
+        color: var(--azul);
+        /* Cifras de caja alta: las de estilo antiguo bailan de altura */
+        font-variant-numeric: lining-nums;
+    }
+
+    /* ── Los monitos ────────────────────────────────────────────
+       "wrap" para que una invitación de ocho pases arme dos filas en
+       vez de desbordar la tarjeta. */
+    .monitos {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5cqw;
+        margin-top: 5cqw;
+    }
+
+    .monito {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 10cqw;
+        height: 10cqw;
+        border-radius: 9999px;
+        background-image: linear-gradient(var(--oro), var(--oro-fuerte));
+        color: var(--crema);
+        box-shadow: 0 2px 6px rgba(28, 62, 92, 0.25);
+    }
+
+    .monito-svg {
+        display: block;
+        width: 62%;
+        height: auto;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("pase");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        // La tarjeta crece un poco al aparecer, como si se posara
+        gsap.from("#pas-tarjeta", {
+            scrollTrigger: DISPARO,
+            opacity: 0,
+            y: 28,
+            scale: 0.94,
+            duration: 1,
+            ease: "back.out(1.3)",
+        });
+
+        // Los monitos brotan uno atrás de otro: el ojo los cuenta
+        const monitos = seccion.querySelectorAll(".monito");
+        if (monitos.length) {
+            gsap.from(monitos, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                scale: 0,
+                duration: 0.55,
+                delay: 0.7,
+                stagger: 0.12,
+                ease: "back.out(2)",
+            });
+        }
+    });
+</script>

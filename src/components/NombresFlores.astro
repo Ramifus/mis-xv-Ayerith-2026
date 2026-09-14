@@ -1,0 +1,245 @@
+---
+// src/components/NombresFlores.astro — Portada de la invitación (mar).
+//
+// Todo el bloque se arma sobre fondomar.webp y las piezas vienen ya
+// dibujadas, no se pintan por CSS:
+//   fondomar.webp  → el papel con la orilla, la espuma y los caracoles
+//   corona.png     → la tiara, arriba del título
+//   separador.png  → la vara con la concha, entre el nombre y la foto
+//   foto1.png      → la foto ya viene con su óvalo dorado y las hojas
+//
+// Las medidas de adentro van en cqw (ancho de la sección), así el bloque
+// se ve igual en celular, tablet y computadora: nunca se desarma.
+//
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = "MIS XV AÑOS";
+const nombre = "Ayerith";
+// ──────────────────────────────────────────────────────────────
+---
+
+<section id="arco-novios" class="portada-mar">
+    <!-- La tiara, arriba de todo -->
+    <img
+        id="mar-corona"
+        src="/imagenes/corona.png"
+        alt=""
+        width="1790"
+        height="890"
+        aria-hidden="true"
+        class="corona select-none"
+    />
+
+    <!-- MIS XV AÑOS -->
+    <p id="mar-titulo" class="titulo">{titulo}</p>
+
+    <!-- El nombre, en Great Vibes: sin mayúsculas ni espaciado -->
+    <h1 id="mar-nombre" class="nombre">{nombre}</h1>
+
+    <!-- Vara con la concha -->
+    <img
+        id="mar-separador-1"
+        src="/imagenes/separador.png"
+        alt=""
+        width="746"
+        height="194"
+        aria-hidden="true"
+        class="separador separador-arriba select-none"
+    />
+
+    <!-- La foto: ya trae el óvalo dorado y las hojas alrededor -->
+    <img
+        id="mar-foto"
+        src="/imagenes/foto1.png"
+        alt={"Foto de " + nombre}
+        width="645"
+        height="763"
+        class="foto select-none"
+    />
+</section>
+
+<style>
+    /* ── La hoja ────────────────────────────────────────────────
+       El fondo del mar se pone acá y no en el layout: esta sección es
+       la única que lo lleva. Se mide a sí misma (container-type) para
+       que todo lo de adentro vaya en cqw. */
+    .portada-mar {
+        position: relative;
+        width: 100%;
+        min-height: 100svh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* El bloque va centrado en la hoja: lo que sobra de alto se
+           reparte igual arriba y abajo, así no queda un hueco muerto de
+           un solo lado en pantallas de distinto alto. */
+        justify-content: center;
+        /* La espuma y los caracoles del papel entran en diagonal por
+           arriba: si el contenido arranca pegado al borde, la tiara y
+           "MIS XV AÑOS" caen encima del mar y no se leen. Este relleno
+           es el mínimo que siempre queda libre. */
+        padding: 14cqw 0 10cqw;
+        container-type: inline-size;
+        /* El modo oscuro forzado oscurece colores pero respeta las
+           imágenes: por eso el papel entra como imagen, no como color. */
+        color-scheme: only light;
+        background-image: url("/imagenes/fondomar.webp");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    /* ── El borde de abajo: papel cortado ───────────────────────
+       La hoja no termina en una línea recta sino en un filo irregular,
+       como el borde deckle de un papel de invitación. Los picos son
+       chicos (4 a 22 px) a propósito: de cerca se nota el corte, de
+       lejos se lee como un papel fino, no como un desgarro. */
+    .portada-mar {
+        clip-path: polygon(
+            0% 0%,
+            100% 0%,
+            100% calc(100% - 18px),
+            95% calc(100% - 6px),
+            90% calc(100% - 20px),
+            85% calc(100% - 9px),
+            80% calc(100% - 22px),
+            75% calc(100% - 11px),
+            70% calc(100% - 4px),
+            65% calc(100% - 17px),
+            60% calc(100% - 7px),
+            55% calc(100% - 21px),
+            50% calc(100% - 10px),
+            45% calc(100% - 19px),
+            40% calc(100% - 5px),
+            35% calc(100% - 16px),
+            30% calc(100% - 8px),
+            25% calc(100% - 20px),
+            20% calc(100% - 12px),
+            15% calc(100% - 4px),
+            10% calc(100% - 18px),
+            5% calc(100% - 9px),
+            0% calc(100% - 15px)
+        );
+        /* La sombra sigue la forma del corte (drop-shadow, no
+           box-shadow): es lo que hace que el filo se lea como papel
+           levantado y no como un recorte plano. */
+        filter: drop-shadow(0 3px 5px rgba(28, 62, 92, 0.18));
+    }
+
+    /* ── La tiara ───────────────────────────────────────────────── */
+    .corona {
+        width: 30cqw;
+        height: auto;
+        /* Baja el grupo entero de arriba (tiara, "MIS XV AÑOS", nombre y
+           vara): como el bloque va centrado, este margen lo corre hacia
+           abajo sin despegar las piezas entre sí. */
+        margin-top: 10cqw;
+        filter: drop-shadow(0 6px 14px rgba(28, 62, 92, 0.28));
+    }
+
+    /* ── MIS XV AÑOS ────────────────────────────────────────────── */
+    .titulo {
+        margin-top: 4cqw;
+        font-family: "Crimson Text", serif;
+        font-weight: 700;
+        font-size: 6.6cqw;
+        letter-spacing: 0.1em;
+        /* La versalita abierta deja el renglón corrido a la izquierda:
+           se compensa con la misma sangría de un lado. */
+        text-indent: 0.1em;
+        color: #33587c;
+        line-height: 1.1;
+        text-align: center;
+    }
+
+    /* ── El nombre ──────────────────────────────────────────────
+       Great Vibes no tolera mayúsculas forzadas ni espaciado entre
+       letras: va tal cual, con su propio interlineado. Si el nombre es
+       largo baja de renglón, no se achica hasta volverse ilegible. */
+    .nombre {
+        /* Great Vibes trae las astas muy altas: sin este aire la "A" se
+           le trepa encima a "MIS XV AÑOS". */
+        margin-top: 4cqw;
+        font-family: "Great Vibes", cursive;
+        font-weight: 400;
+        font-size: 19cqw;
+        line-height: 1.05;
+        color: #2e5f92;
+        text-align: center;
+        padding: 0 6cqw;
+    }
+
+    /* ── Las varas con la concha ────────────────────────────────
+       El PNG viene sobre blanco: multiplicar lo funde con el papel. */
+    .separador {
+        height: auto;
+        mix-blend-mode: multiply;
+    }
+
+    .separador-arriba {
+        width: 52cqw;
+        margin-top: 5cqw;
+        /* El respiro entre la vara y la foto */
+        margin-bottom: 4cqw;
+    }
+
+    /* ── La foto ────────────────────────────────────────────────── */
+    .foto {
+        width: 78cqw;
+        height: auto;
+        /* El aire con la vara ya lo pone el margen de ella: acá no va
+           nada, o la foto se despega de más. */
+        margin-top: 0;
+        filter: drop-shadow(0 10px 22px rgba(28, 62, 92, 0.25));
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("arco-novios");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 88%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // La tiara baja como si la posaran sobre el título...
+        entrar("#mar-corona", { y: -34, duration: 1 });
+        // ...después el renglón y el nombre, uno atrás del otro...
+        entrar("#mar-titulo", { y: 18, duration: 0.8, delay: 0.35 });
+        entrar("#mar-nombre", {
+            scale: 0.82,
+            duration: 1,
+            delay: 0.6,
+            ease: "back.out(1.5)",
+        });
+        // ...la vara se abre desde el centro...
+        entrar("#mar-separador-1", { scaleX: 0.4, duration: 0.8, delay: 0.95 });
+        // ...y la foto llega al final, subiendo.
+        entrar("#mar-foto", { y: 34, duration: 1, delay: 1.2 });
+    });
+</script>

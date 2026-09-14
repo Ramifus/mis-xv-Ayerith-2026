@@ -1,0 +1,200 @@
+---
+// src/components/Dedicatoria.astro — La invitación en palabras.
+//
+// Sin fondo propio: se apoya sobre el papel de arena que ya pone
+// Layout.astro. Las piezas vienen dibujadas, no se pintan por CSS:
+//   florseparador.png → el ramo de conchas y hojas (arriba, y abajo
+//                       espejado para que cierre el bloque)
+//
+// La línea dorada fina es <LineaDorada />: va dibujada y no como imagen
+// (el separador2.png que llegó está en blanco).
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+import LineaDorada from "./LineaDorada.astro";
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const texto =
+    "os sueños se cumplen y hoy uno de los míos se hace realidad. " +
+    "Con la bendición de Dios y el amor de mi familia, te invito a " +
+    "celebrar mis 15 años.";
+// La primera letra va aparte: se dibuja más grande y en la cursiva
+// del nombre, como la capitular de una carta.
+const capitular = "L";
+// ──────────────────────────────────────────────────────────────
+
+---
+
+<section id="dedicatoria" class="dedicatoria-mar">
+    <!-- El ramo de arriba -->
+    <img
+        id="ded-flor-arriba"
+        src="/imagenes/florseparador.png"
+        alt=""
+        width="723"
+        height="310"
+        aria-hidden="true"
+        class="flor select-none"
+    />
+
+    <!-- Línea dorada -->
+    <span id="ded-linea-arriba" class="linea"><LineaDorada /></span>
+
+    <p id="ded-texto" class="texto">
+        <span class="capitular">{capitular}</span>{texto}
+    </p>
+
+    <!-- La misma línea, cerrando el texto -->
+    <span id="ded-linea-abajo" class="linea"><LineaDorada /></span>
+
+    <!--
+       El ramo de abajo es el mismo, espejado. El espejo va en la
+       imagen y la entrada (GSAP) en el span de afuera: si las dos
+       tocaran el mismo transform, una pisaría a la otra.
+    -->
+    <span id="ded-flor-abajo" class="flor-abajo">
+        <img
+            src="/imagenes/florseparador.png"
+            alt=""
+            width="723"
+            height="310"
+            aria-hidden="true"
+            class="flor flor-espejada select-none"
+        />
+    </span>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .dedicatoria-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 6cqw 0 6cqw;
+        container-type: inline-size;
+        color-scheme: only light;
+        /* El ancho de los ramos, en un solo lugar: el de arriba y el de
+           abajo son la misma imagen y tienen que medir igual. */
+        --ancho-ramo: 62cqw;
+    }
+
+    /* ── Los ramos ──────────────────────────────────────────────── */
+    .flor {
+        width: var(--ancho-ramo);
+        height: auto;
+        display: block;
+    }
+
+    .flor-abajo {
+        display: block;
+        width: var(--ancho-ramo);
+        /* Pegada al filete: el PNG del ramo ya trae su propio aire
+           transparente arriba y abajo, así que el margen se resta. */
+        margin-top: -3cqw;
+    }
+
+    .flor-espejada {
+        width: 100%;
+        transform: scaleY(-1);
+    }
+
+    /* ── Las líneas doradas ─────────────────────────────────────── */
+    .linea {
+        display: block;
+        width: 54cqw;
+        /* El aire transparente que trae el PNG del ramo ya separa de
+           sobra: por eso el filete se sube en vez de bajarse. */
+        margin-top: -3cqw;
+        /* El oro se define acá y el dibujo lo toma con currentColor:
+           se cambia el tono en un solo lugar. */
+        color: #c2a052;
+    }
+
+    /* ── El texto ───────────────────────────────────────────────
+       Charm ya viene inclinada y con trazo de pluma: no se le fuerza
+       cursiva encima. El renglón va bien abierto, que es lo que hace
+       que se lea como una carta y no como un párrafo cualquiera. */
+    .texto {
+        /* Compensa el margen negativo del filete de abajo: el texto no
+           tiene que quedar más apretado de lo que estaba. */
+        margin: 6cqw 0 8cqw;
+        padding: 0 7cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        /* Mismo cuerpo, mismo interlineado y mismo azul que los nombres
+           de los padres (NombresPadres.astro): los dos bloques de texto
+           corrido de la invitación tienen que leerse iguales. */
+        font-size: 5.6cqw;
+        line-height: 1.5;
+        color: #3d6a92;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    /* La capitular: más grande y en la misma cursiva del nombre de la
+       portada. El margen negativo de la derecha la pega a la palabra;
+       si no, Great Vibes deja un hueco por su propio remate. */
+    .capitular {
+        font-family: "Great Vibes", cursive;
+        font-style: normal;
+        font-size: 1.9em;
+        line-height: 0;
+        margin-right: -0.06em;
+        color: #2e5f92;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("dedicatoria");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // El ramo baja, las líneas se abren desde el centro y el texto
+        // aparece último: se lee recién cuando el marco ya está puesto.
+        entrar("#ded-flor-arriba", { y: -24, duration: 1 });
+        entrar("#ded-linea-arriba", {
+            scaleX: 0.3,
+            duration: 0.8,
+            delay: 0.35,
+        });
+        entrar("#ded-texto", { y: 16, duration: 1, delay: 0.55 });
+        entrar("#ded-linea-abajo", {
+            scaleX: 0.3,
+            duration: 0.8,
+            delay: 0.85,
+        });
+        entrar("#ded-flor-abajo", { y: 24, duration: 1, delay: 1 });
+    });
+</script>

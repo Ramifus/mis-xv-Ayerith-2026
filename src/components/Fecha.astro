@@ -1,0 +1,285 @@
+---
+// src/components/Fecha.astro — La fecha del evento.
+//
+// Mismo armado que Modelo.astro, con la temática del mar: el anuncio
+// flanqueado por dos caracolas, la fila día · número · mes con rayas,
+// y el año debajo.
+//
+// Sin fondo propio: se apoya sobre el papel de arena que ya pone
+// Layout.astro.
+//   concha.png → la conchita dorada de los costados, que reemplaza a
+//                las mariposas del modelo
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+//
+// El calendario y el contador NO se llaman desde acá: van sueltos en
+// Invitacion.astro, justo debajo de <Fecha />, para ubicarlos fácil.
+//
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const anuncio = ["Acompáñanos este día", "tan especial"];
+const anio = 2026;
+const mes = 12; // 1 = enero … 12 = diciembre
+const dia = 19;
+// ──────────────────────────────────────────────────────────────
+
+const NOMBRES_DIA = [
+    "Domingo",
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado",
+];
+const NOMBRES_MES = [
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre",
+];
+
+// El día de la semana se calcula, no se escribe a mano: si cambia la
+// fecha, el renglón cambia solo y nunca queda diciendo otro día.
+const fechaXV = new Date(anio, mes - 1, dia);
+const diaSemana = NOMBRES_DIA[fechaXV.getDay()];
+const nombreMes = NOMBRES_MES[mes - 1];
+
+---
+
+<section id="fecha-boda" class="fecha-mar">
+    <!-- El anuncio, con una caracola a cada lado -->
+    <div id="fecha-anuncio" class="anuncio">
+        <span id="fecha-concha-izq" class="concha">
+            <img
+                src="/imagenes/concha.png"
+                alt=""
+                width="356"
+                height="296"
+                aria-hidden="true"
+                class="concha-img select-none"
+            />
+        </span>
+
+        <!-- El corte de renglón lo decide el array de arriba, no el
+             ancho de la pantalla: así el anuncio siempre parte donde
+             tiene que partir. -->
+        <p class="anuncio-texto" set:html={anuncio.join("<br />")} />
+
+        <span id="fecha-concha-der" class="concha">
+            <img
+                src="/imagenes/concha.png"
+                alt=""
+                width="356"
+                height="296"
+                aria-hidden="true"
+                class="concha-img concha-espejada select-none"
+            />
+        </span>
+    </div>
+
+    <!-- Día · número · mes, con las rayas arriba y abajo -->
+    <div id="fecha-fila" class="fila">
+        <div class="columna">
+            <span class="raya"></span>
+            <span class="etiqueta">{diaSemana}</span>
+            <span class="raya"></span>
+        </div>
+
+        <p class="numero">{dia}</p>
+
+        <div class="columna">
+            <span class="raya"></span>
+            <span class="etiqueta">{nombreMes}</span>
+            <span class="raya"></span>
+        </div>
+    </div>
+
+    <p id="fecha-anio" class="anio">{anio}</p>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .fecha-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 6cqw 0 8cqw;
+        container-type: inline-size;
+        color-scheme: only light;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+    }
+
+    /* ── El anuncio ─────────────────────────────────────────────── */
+    .anuncio {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4cqw;
+        padding: 0 4cqw;
+    }
+
+    .concha {
+        flex: 0 0 auto;
+        display: block;
+        width: 11cqw;
+    }
+
+    .concha-img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    /* La de la derecha, espejada, para que las dos miren al centro */
+    .concha-espejada {
+        transform: scaleX(-1);
+    }
+
+    .anuncio-texto {
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 7cqw;
+        line-height: 1.35;
+        color: var(--azul-suave);
+        text-align: center;
+    }
+
+    /* ── La fila día · número · mes ─────────────────────────────
+       Las columnas de los costados miden igual entre sí para que el
+       número quede centrado de verdad, no corrido hacia el renglón
+       más largo. */
+    .fila {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4cqw;
+        margin-top: 5cqw;
+    }
+
+    .columna {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.6cqw;
+        width: 26cqw;
+    }
+
+    .raya {
+        display: block;
+        width: 100%;
+        height: 1px;
+        background: var(--oro);
+    }
+
+    .etiqueta {
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 4.2cqw;
+        letter-spacing: 0.1em;
+        /* La versalita abierta corre el renglón a la izquierda: se
+           compensa con la misma sangría de un lado. */
+        text-indent: 0.1em;
+        text-transform: uppercase;
+        color: var(--azul-suave);
+        text-align: center;
+        line-height: 1.2;
+    }
+
+    .numero {
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 20cqw;
+        line-height: 1;
+        color: var(--azul);
+        text-align: center;
+    }
+
+    .anio {
+        margin-top: 2cqw;
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 8cqw;
+        letter-spacing: 0.06em;
+        text-indent: 0.06em;
+        line-height: 1.1;
+        color: var(--azul);
+        text-align: center;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("fecha-boda");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // Como en el modelo: todo entra casi a la vez, no en cascada.
+        entrar("#fecha-concha-izq", { x: -34, duration: 1 });
+        entrar("#fecha-concha-der", { x: 34, duration: 1 });
+        entrar("#fecha-anuncio", { scale: 0.92, duration: 1 });
+        entrar("#fecha-fila", { scale: 0.92, duration: 1, delay: 0.15 });
+        entrar("#fecha-anio", { scale: 0.92, duration: 1, delay: 0.25 });
+
+        /* Las caracolas flotan despacio, como las mariposas del modelo.
+           El vaivén va sobre "y" y la entrada sobre "x": así las dos
+           animaciones no se pisan sobre el mismo transform. */
+        const flotar = (id: string, retraso: number) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            gsap.to(el, {
+                y: -7,
+                duration: 2.5,
+                ease: "sine.inOut",
+                yoyo: true,
+                repeat: -1,
+                delay: retraso,
+            });
+        };
+
+        flotar("fecha-concha-izq", 0.5);
+        flotar("fecha-concha-der", 1.1);
+    });
+</script>

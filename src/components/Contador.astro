@@ -1,0 +1,272 @@
+---
+// src/components/Contador.astro — La cuenta regresiva.
+//
+// Misma tarjeta que el Calendario (borde dorado, fondo crema): los dos
+// bloques van uno detrás del otro y tienen que leerse como un par.
+//
+// Sin adorno alrededor: el calendario ya lleva los ramos a los
+// costados, y repetirlos acá hacía que las dos secciones se vieran
+// calcadas. La tarjeta sola se apoya sobre el papel de arena del
+// layout.
+//
+//   concha.png → la conchita dorada a los lados del título
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = "Faltan";
+// Fecha y hora de los XV
+const fechaBoda = "2026-12-19T19:30:00";
+// ──────────────────────────────────────────────────────────────
+
+const casillas = [
+    { id: "dias", rotulo: "Días" },
+    { id: "horas", rotulo: "Hs." },
+    { id: "minutos", rotulo: "Min." },
+    { id: "segundos", rotulo: "Seg." },
+];
+---
+
+<section id="contador" class="contador-mar" data-fecha={fechaBoda}>
+    <div id="cnt-tarjeta" class="tarjeta">
+        <!-- El título, con una caracola a cada lado -->
+        <div class="encabezado">
+            <span class="caracola">
+                <img
+                    src="/imagenes/concha.png"
+                    alt=""
+                    width="356"
+                    height="296"
+                    aria-hidden="true"
+                    class="caracola-img select-none"
+                />
+            </span>
+            <p class="titulo">{titulo}</p>
+            <span class="caracola">
+                <img
+                    src="/imagenes/concha.png"
+                    alt=""
+                    width="356"
+                    height="296"
+                    aria-hidden="true"
+                    class="caracola-img caracola-espejada select-none"
+                />
+            </span>
+        </div>
+
+        <div class="casillas">
+            {
+                casillas.map((casilla) => (
+                    <div class="casilla">
+                        <span id={casilla.id} class="numero">
+                            00
+                        </span>
+                        <span class="rotulo">{casilla.rotulo}</span>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .contador-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding: 8cqw 0;
+        container-type: inline-size;
+        color-scheme: only light;
+        /* El azul y el oro, en un solo lugar */
+        --azul: #2f5b82;
+        --azul-suave: #3d6a92;
+        --oro: #c2a052;
+        --oro-fuerte: #b8912f;
+    }
+
+    /* ── La tarjeta ─────────────────────────────────────────────
+       El fondo claro va como imagen (un degradado de un solo color) y
+       no como color plano: el modo oscuro forzado de algunos celulares
+       oscurece los colores pero respeta las imágenes. */
+    .tarjeta {
+        position: relative;
+        z-index: 1;
+        width: 76cqw;
+        padding: 5cqw 4cqw;
+        border: 0.5cqw solid var(--oro);
+        border-radius: 4cqw;
+        background-image: linear-gradient(#fdfaf4, #fdfaf4);
+        box-shadow: 0 6px 18px rgba(28, 62, 92, 0.13);
+    }
+
+    /* ── El título ──────────────────────────────────────────────── */
+    .encabezado {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5cqw;
+        margin-bottom: 4cqw;
+    }
+
+    .caracola {
+        flex: 0 0 auto;
+        display: block;
+        width: 12cqw;
+    }
+
+    .caracola-img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    /* La de la derecha, espejada, para que las dos miren al centro */
+    .caracola-espejada {
+        transform: scaleX(-1);
+    }
+
+    .titulo {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 6.4cqw;
+        line-height: 1.1;
+        color: var(--oro-fuerte);
+        text-align: center;
+    }
+
+    /* ── Las cuatro casillas ────────────────────────────────────── */
+    .casillas {
+        display: flex;
+        justify-content: center;
+        gap: 2cqw;
+    }
+
+    /* "min-width: 0" es clave: sin eso el rótulo más largo ensancha su
+       casilla y las cuatro dejan de medir igual. */
+    .casilla {
+        flex: 1;
+        min-width: 0;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 0.3cqw solid var(--oro);
+        border-radius: 2.4cqw;
+        background-image: linear-gradient(#f2f7fa, #e9f1f6);
+    }
+
+    .numero {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 7cqw;
+        line-height: 1.05;
+        color: var(--azul);
+        /* Cifras de caja alta: las de estilo antiguo bailan de altura y
+           el contador quedaría saltando a cada segundo. */
+        font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .rotulo {
+        margin-top: 0.4cqw;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 2.9cqw;
+        letter-spacing: 0.08em;
+        /* La versalita abierta corre el renglón a la izquierda: se
+           compensa con la misma sangría de un lado. */
+        text-indent: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        white-space: nowrap;
+        color: var(--oro-fuerte);
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("contador");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // La tarjeta crece un poco al aparecer, como si se posara
+        entrar("#cnt-tarjeta", {
+            scale: 0.9,
+            duration: 1,
+            delay: 0.2,
+            ease: "back.out(1.3)",
+        });
+
+        // Las casillas suben una atrás de otra, de izquierda a derecha
+        const casillas = seccion.querySelectorAll(".casilla");
+        if (casillas.length) {
+            gsap.from(casillas, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                y: 16,
+                duration: 0.7,
+                delay: 0.65,
+                stagger: 0.09,
+                ease: "power3.out",
+            });
+        }
+
+        // ── La cuenta ──────────────────────────────────────────────
+        const objetivo = new Date(seccion.dataset.fecha as string).getTime();
+        const el = (id: string) => document.getElementById(id);
+
+        const dosDigitos = (n: number) => n.toString().padStart(2, "0");
+
+        const pintar = () => {
+            // Nunca baja de cero: pasada la fecha queda en 00, no en
+            // negativo.
+            const resta = Math.max(objetivo - Date.now(), 0);
+            const seg = Math.floor(resta / 1000);
+
+            const d = el("dias");
+            const h = el("horas");
+            const m = el("minutos");
+            const s = el("segundos");
+
+            if (d) d.textContent = Math.floor(seg / 86400).toString();
+            if (h) h.textContent = dosDigitos(Math.floor((seg % 86400) / 3600));
+            if (m) m.textContent = dosDigitos(Math.floor((seg % 3600) / 60));
+            if (s) s.textContent = dosDigitos(seg % 60);
+        };
+
+        pintar();
+        setInterval(pintar, 1000);
+    });
+</script>

@@ -1,0 +1,272 @@
+---
+// src/components/NombresPadres.astro — Mis padres.
+//
+// Sin fondo propio: se apoya sobre el papel de arena que ya pone
+// Layout.astro. Las piezas vienen dibujadas, no se pintan por CSS:
+//   florlateral.png → el ramo vertical de los costados (a la derecha
+//                     va el mismo, espejado)
+//   separador2.png  → el filete dorado con la concha, arriba y abajo
+//                     del bloque de los nombres
+//   carrusel.png    → la carroza, cerrando el bloque
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+//
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const tituloPadres = "MIS PADRES";
+const padres = ["Yery Alberto Salomón Ramallo", "Lexy Paola Sánchez Chuquiza"];
+// ──────────────────────────────────────────────────────────────
+---
+
+<section id="padres" class="padres-mar">
+    <!--
+       Ramo · texto · ramo, en una sola fila. Al alinearse al centro,
+       los ramos quedan centrados contra el bloque de los nombres en
+       vez de colgados del borde de arriba: es lo que equilibra el
+       conjunto y lo hace ver ordenado.
+
+       El de la derecha es el mismo PNG espejado. El espejo va en la
+       imagen y la entrada (GSAP) en el span de afuera: si las dos
+       tocaran el mismo transform, una pisaría a la otra.
+    -->
+    <div class="fila">
+        <span id="pad-lateral-izq" class="lateral">
+            <img
+                src="/imagenes/florlateral.png"
+                alt=""
+                width="135"
+                height="376"
+                aria-hidden="true"
+                class="lateral-img select-none"
+            />
+        </span>
+
+        <div class="centro">
+            <span id="pad-linea-1" class="linea">
+                <img
+                    src="/imagenes/separador2.png"
+                    alt=""
+                    width="569"
+                    height="103"
+                    aria-hidden="true"
+                    class="linea-img select-none"
+                />
+            </span>
+
+            <p id="pad-titulo-1" class="titulo">{tituloPadres}</p>
+
+            <div id="pad-nombres-1" class="nombres">
+                {padres.map((n) => <p class="nombre">{n}</p>)}
+            </div>
+
+            <span id="pad-linea-2" class="linea">
+                <img
+                    src="/imagenes/separador2.png"
+                    alt=""
+                    width="569"
+                    height="103"
+                    aria-hidden="true"
+                    class="linea-img select-none"
+                />
+            </span>
+        </div>
+
+        <span id="pad-lateral-der" class="lateral">
+            <img
+                src="/imagenes/florlateral.png"
+                alt=""
+                width="135"
+                height="376"
+                aria-hidden="true"
+                class="lateral-img lateral-espejada select-none"
+            />
+        </span>
+    </div>
+
+    <!-- La carroza va debajo de la fila, a todo el ancho: no la
+         aprietan los ramos. -->
+    <img
+        id="pad-carrusel"
+        src="/imagenes/carrusel.png"
+        alt=""
+        width="440"
+        height="226"
+        aria-hidden="true"
+        class="carrusel select-none"
+    />
+</section>
+
+<style>
+    /* ── El bloque ──────────────────────────────────────────────
+       Sin fondo: el papel de arena ya lo pone el layout. Se mide a sí
+       mismo (container-type) para que todo lo de adentro vaya en cqw. */
+    .padres-mar {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 8cqw 0;
+        container-type: inline-size;
+        color-scheme: only light;
+        /* El ancho de los ramos, en un solo lugar: los dos costados son
+           la misma imagen y tienen que medir igual. */
+        --ancho-lateral: 18cqw;
+        /* El largo del filete, también en un solo lugar: los dos son
+           la misma imagen y tienen que medir igual. Va en cqw y no en
+           %, así no depende del ancho que le quede a la columna. */
+        --largo-filete: 51cqw;
+    }
+
+    /* ── La fila: ramo · texto · ramo ───────────────────────────
+       "center" es lo que centra los ramos contra los nombres. */
+    .fila {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        gap: 1cqw;
+    }
+
+    .lateral {
+        flex: 0 0 var(--ancho-lateral);
+    }
+
+    .lateral-img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .lateral-espejada {
+        transform: scaleX(-1);
+    }
+
+    /* ── La columna del texto ───────────────────────────────────
+       "min-width: 0" es lo que deja que un nombre largo baje de
+       renglón en vez de ensanchar la columna y empujar los ramos. */
+    .centro {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* ── Los filetes dorados ────────────────────────────────────── */
+    .linea {
+        display: block;
+        width: var(--largo-filete);
+    }
+
+    .linea-img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    /* ── MIS PADRES ─────────────────────────────────────────────
+       El degradado va como imagen recortada sobre la letra: es lo que
+       le da el brillo del oro en vez de un amarillo plano. El color
+       sólido queda debajo, para el navegador que no lo soporte. */
+    .titulo {
+        margin: 4cqw 0 2cqw;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 7cqw;
+        letter-spacing: 0.12em;
+        /* La versalita abierta corre el renglón a la izquierda: se
+           compensa con la misma sangría de un lado. */
+        text-indent: 0.12em;
+        line-height: 1.1;
+        text-align: center;
+        color: #b8912f;
+        background-image: linear-gradient(
+            180deg,
+            #d9b45f 0%,
+            #b8912f 55%,
+            #8f6d22 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* ── Los nombres ────────────────────────────────────────────
+       Charm, la misma letra de la dedicatoria: ya viene inclinada y
+       con trazo de pluma, no se le fuerza cursiva encima. Un nombre
+       largo baja de renglón; no se achica hasta volverse ilegible. */
+    .nombres {
+        margin-bottom: 4cqw;
+        width: 100%;
+    }
+
+    .nombre {
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 5.6cqw;
+        line-height: 1.5;
+        color: #3d6a92;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    /* ── La carroza ─────────────────────────────────────────────── */
+    .carrusel {
+        width: 46cqw;
+        height: auto;
+        display: block;
+        margin-top: 5cqw;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("padres");
+        if (!seccion) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 85%",
+            toggleActions: "restart none none reset",
+        };
+
+        const entrar = (selector: string, extra: gsap.TweenVars) => {
+            const el = seccion.querySelector(selector);
+            if (!el) return;
+            gsap.from(el, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                ease: "power3.out",
+                ...extra,
+            });
+        };
+
+        // Los ramos entran desde su propio costado, los dos a la vez
+        entrar("#pad-lateral-izq", { x: -40, duration: 1.1 });
+        entrar("#pad-lateral-der", { x: 40, duration: 1.1 });
+
+        // Después el bloque de los padres, de arriba hacia abajo...
+        entrar("#pad-linea-1", { scaleX: 0.3, duration: 0.8, delay: 0.3 });
+        entrar("#pad-titulo-1", { y: 14, duration: 0.7, delay: 0.5 });
+        entrar("#pad-nombres-1", { y: 14, duration: 0.7, delay: 0.65 });
+        entrar("#pad-linea-2", { scaleX: 0.3, duration: 0.8, delay: 0.85 });
+
+        // ...y la carroza llega al final, entrando desde la derecha.
+        // El x positivo la arranca corrida hacia ese lado y la trae
+        // hasta su lugar: se ve como si entrara por el borde derecho.
+        entrar("#pad-carrusel", { x: 30, duration: 1, delay: 1.05 });
+    });
+</script>

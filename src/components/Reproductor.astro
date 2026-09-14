@@ -1,0 +1,307 @@
+---
+// src/components/Reproductor.astro — "Dale play" y el ecualizador.
+//
+// Es el bloque que en el diseño va debajo de la foto: el renglón que
+// invita a escuchar y la onda con el botón redondo en el medio.
+//
+// La melodía es una sola en toda la invitación (window.audioGlobal):
+// si la portada ya la creó se usa esa, y si no, este componente la
+// crea para que el botón flotante (BotonMusica) la encuentre después.
+//
+// Las medidas van en cqw (ancho de la sección), así el bloque se ve
+// igual en celular, tablet y computadora.
+//
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const llamado = "DALE PLAY";
+const llamadoDetalle = "PARA REPRODUCIR LA CANCIÓN";
+const cancion = "/musica/melodia2.mp3";
+// ──────────────────────────────────────────────────────────────
+
+// Las barras del ecualizador, en porcentaje de alto. Se arman acá una
+// sola vez para no escribir sesenta etiquetas a mano.
+const barrasIzq = [28, 46, 34, 62, 40, 78, 52, 96, 60, 84, 38, 70, 44, 30, 56, 36];
+const barrasDer = [36, 56, 30, 44, 70, 38, 84, 60, 96, 52, 78, 40, 62, 34, 46, 28];
+---
+
+<section id="reproductor" class="reproductor-mar" data-cancion={cancion}>
+    <!-- Dale play -->
+    <div id="mar-llamado" class="llamado">
+        <p class="llamado-fuerte">{llamado}</p>
+        <p class="llamado-detalle">{llamadoDetalle}</p>
+    </div>
+
+    <!--
+       El ecualizador. Las barras son adorno (aria-hidden) y el único
+       control de verdad es el botón del medio; mientras suena la
+       canción, las barras se mueven.
+    -->
+    <div id="mar-onda" class="onda">
+        <span class="barras" aria-hidden="true">
+            {
+                barrasIzq.map((alto, i) => (
+                    <span
+                        class="barra"
+                        style={`height:${alto}%;animation-delay:${(i * 0.07).toFixed(2)}s`}
+                    />
+                ))
+            }
+        </span>
+
+        <button
+            id="mar-play"
+            type="button"
+            aria-label="Reproducir la canción"
+            aria-pressed="false"
+            class="play"
+        >
+            <svg viewBox="0 0 48 48" class="play-svg" aria-hidden="true">
+                <circle
+                    cx="24"
+                    cy="24"
+                    r="22"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"></circle>
+                <!-- Triángulo: está en pausa, tocá para escuchar -->
+                <path
+                    class="icono-play"
+                    d="M19 15.5 34 24 19 32.5Z"
+                    fill="currentColor"></path>
+                <!-- Dos barras: está sonando, tocá para silenciar -->
+                <g class="icono-pausa" fill="currentColor">
+                    <rect x="18" y="15" width="4.5" height="18" rx="1.6"></rect>
+                    <rect x="25.5" y="15" width="4.5" height="18" rx="1.6"></rect>
+                </g>
+            </svg>
+        </button>
+
+        <span class="barras" aria-hidden="true">
+            {
+                barrasDer.map((alto, i) => (
+                    <span
+                        class="barra"
+                        style={`height:${alto}%;animation-delay:${(i * 0.07).toFixed(2)}s`}
+                    />
+                ))
+            }
+        </span>
+    </div>
+</section>
+
+<style>
+    /* El bloque no trae fondo propio: se apoya sobre el papel de la
+       sección de arriba. Se mide a sí mismo (container-type) para que
+       todo lo de adentro vaya en cqw. */
+    .reproductor-mar {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2cqw;
+        /* Aire arriba y abajo para que el bloque no quede pegado a la
+           sección de la portada ni a la que sigue. */
+        padding: 10cqw 0 10cqw;
+        container-type: inline-size;
+        color-scheme: only light;
+    }
+
+    /* ── Dale play ──────────────────────────────────────────────── */
+    .llamado {
+        text-align: center;
+        color: #2f5b82;
+        font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .llamado-fuerte {
+        font-size: 4.6cqw;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        /* La versalita abierta deja el renglón corrido a la izquierda:
+           se compensa con la misma sangría de un lado. */
+        text-indent: 0.14em;
+        line-height: 1.2;
+    }
+
+    .llamado-detalle {
+        font-size: 3.4cqw;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-indent: 0.1em;
+        line-height: 1.3;
+    }
+
+    /* ── El ecualizador ─────────────────────────────────────────── */
+    .onda {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5cqw;
+        width: 72cqw;
+        height: 13cqw;
+    }
+
+    .barras {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 100%;
+    }
+
+    .barra {
+        width: 1.1cqw;
+        border-radius: 9999px;
+        background: #2f5b82;
+        transform-origin: center;
+        /* Quietas hasta que arranca la canción */
+        animation: onda-barra 1s ease-in-out infinite alternate;
+        animation-play-state: paused;
+    }
+
+    /* Con la canción sonando, las barras se mueven */
+    .onda.sonando .barra {
+        animation-play-state: running;
+    }
+
+    @keyframes onda-barra {
+        from {
+            transform: scaleY(0.55);
+        }
+        to {
+            transform: scaleY(1.25);
+        }
+    }
+
+    .play {
+        flex: 0 0 auto;
+        width: 11cqw;
+        height: 11cqw;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #2f5b82;
+        cursor: pointer;
+        transition: transform 0.25s ease;
+    }
+
+    .play:hover {
+        transform: scale(1.07);
+    }
+
+    .play-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    /* El icono anuncia lo que pasa al tocarlo, no el estado actual:
+       triángulo = está en pausa, tocá para escuchar. */
+    .icono-pausa {
+        display: none;
+    }
+
+    .play.sonando .icono-play {
+        display: none;
+    }
+
+    .play.sonando .icono-pausa {
+        display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .barra {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const seccion = document.getElementById("reproductor");
+        const boton = document.getElementById("mar-play");
+        const onda = document.getElementById("mar-onda");
+        if (!seccion || !boton) return;
+
+        /*
+           toggleActions = onEnter | onLeave | onEnterBack | onLeaveBack.
+           "restart" al entrar bajando la reproduce de cero cada vez;
+           "reset" al salir por arriba la deja escondida, lista para la
+           próxima bajada. Así se repite siempre que se pasa de nuevo.
+        */
+        const DISPARO = {
+            trigger: seccion,
+            start: "top 90%",
+            toggleActions: "restart none none reset",
+        };
+
+        const llamadoEl = document.getElementById("mar-llamado");
+        if (llamadoEl) {
+            gsap.from(llamadoEl, {
+                scrollTrigger: DISPARO,
+                opacity: 0,
+                y: 14,
+                duration: 0.8,
+                ease: "power3.out",
+            });
+        }
+
+        gsap.from(onda, {
+            scrollTrigger: DISPARO,
+            opacity: 0,
+            y: 16,
+            duration: 0.8,
+            delay: 0.25,
+            ease: "power3.out",
+        });
+
+        // ── El botón de play ───────────────────────────────────────
+        const pista = seccion.dataset.cancion || "/musica/melodia2.mp3";
+
+        const traerAudio = (): HTMLAudioElement => {
+            const yaEsta = (window as any).audioGlobal as
+                | HTMLAudioElement
+                | undefined;
+            if (yaEsta) return yaEsta;
+
+            const audio = new Audio(pista);
+            audio.loop = true;
+            audio.preload = "none";
+            (window as any).audioGlobal = audio;
+            return audio;
+        };
+
+        const pintarEstado = (sonando: boolean) => {
+            boton.classList.toggle("sonando", sonando);
+            onda?.classList.toggle("sonando", sonando);
+            boton.setAttribute("aria-pressed", String(sonando));
+            boton.setAttribute(
+                "aria-label",
+                sonando ? "Pausar la canción" : "Reproducir la canción",
+            );
+            (window as any).estaReproduciendoGlobal = sonando;
+        };
+
+        // Los avisos se enganchan una sola vez, la primera vez que se
+        // toca: si se engancharan en cada clic se acumularían.
+        let enganchado = false;
+
+        boton.addEventListener("click", () => {
+            const audio = traerAudio();
+
+            if (!enganchado) {
+                enganchado = true;
+                audio.addEventListener("play", () => pintarEstado(true));
+                audio.addEventListener("pause", () => pintarEstado(false));
+            }
+
+            if (audio.paused) audio.play().catch(() => {});
+            else audio.pause();
+        });
+    });
+</script>
