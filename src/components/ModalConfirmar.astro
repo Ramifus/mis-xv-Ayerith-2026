@@ -2,8 +2,10 @@
 // src/components/ModalConfirmar.astro — La ventana de confirmación.
 //
 // Muestra el nombre del invitado, sus pases y el botón de confirmar.
-// No manda nada todavía: es sólo el diseño, el guardado en la base va
-// después (está marcado en el script con ⚠️).
+// La respuesta se guarda en el panel de invitados (src/lib/invitado.ts)
+// cuando el link trae ?i=código. Si la invitación tiene prendido
+// "Quiénes asisten", el invitado elige cuántos pases usa (Pase 1,
+// Pase 2...) y escribe el nombre de cada persona que va.
 //
 // No trae botón propio: lo abre cualquier elemento de la página que
 // lleve data-abrir-confirmacion. Así el disparador puede vivir donde
@@ -32,6 +34,10 @@ const textoConfirmar = "Sí, confirmo mi asistencia";
 const textoCerrar = "Ahora no";
 const gracias = "¡Gracias por confirmar!";
 const textoListo = "Cerrar";
+const textoNoAsiste = "No podré asistir";
+const textoCambiar = "Cambiar mi respuesta";
+const tituloAsisten = "¿Quiénes van a asistir?";
+const ayudaAsisten = "Elige cuántos pases van a usar";
 // ──────────────────────────────────────────────────────────────
 ---
 
@@ -72,7 +78,7 @@ const textoListo = "Cerrar";
                El nombre NO se fuerza a un solo renglón: uno largo baja
                de línea. Achicarlo hasta que entre lo vuelve ilegible.
             -->
-            <p class="invitado">{invitado}</p>
+            <p id="mcf-invitado" class="invitado">{invitado}</p>
 
             <div class="filete" aria-hidden="true">
                 <span class="filete-raya"></span>
@@ -80,12 +86,38 @@ const textoListo = "Cerrar";
                 <span class="filete-raya filete-raya-der"></span>
             </div>
 
-            <p class="reservado">
-                {reservado} <strong>{pases}</strong> {frasePases(pases)}
+            <p id="mcf-reservado" class="reservado">
+                {reservado} <strong id="mcf-numero">{pases}</strong>
+                <span id="mcf-frase">{frasePases(pases)}</span>
             </p>
+
+            <!--
+               ¿Quiénes van a asistir? Escondido de entrada: aparece sólo
+               cuando el panel dice que esta invitación tiene la función
+               "Quiénes asisten" (o el selector de cantidad). Un botón por
+               pase; al elegir uno aparece una casilla por cada persona.
+            -->
+            <div id="mcf-asisten" class="asisten" hidden>
+                <p class="asisten-titulo">{tituloAsisten}</p>
+                <p id="mcf-asisten-ayuda" class="asisten-ayuda">{ayudaAsisten}</p>
+                <div
+                    id="mcf-pases"
+                    class="pases-botones"
+                    role="group"
+                    aria-label={ayudaAsisten}
+                >
+                </div>
+                <div id="mcf-personas" class="personas"></div>
+            </div>
+
+            <p id="mcf-aviso" class="aviso" role="alert" hidden></p>
 
             <button id="mcf-confirmar" type="button" class="boton">
                 {textoConfirmar}
+            </button>
+
+            <button id="mcf-no" type="button" class="cerrar-texto" hidden>
+                {textoNoAsiste}
             </button>
 
             <button id="mcf-cerrar" type="button" class="cerrar-texto">
@@ -107,11 +139,16 @@ const textoListo = "Cerrar";
                 </svg>
             </span>
 
-            <p class="gracias-titulo">{gracias}</p>
-            <p class="gracias-texto">{fraseEspera(pases)}</p>
+            <p id="mcf-gracias-titulo" class="gracias-titulo">{gracias}</p>
+            <p id="mcf-gracias-texto" class="gracias-texto">{fraseEspera(pases)}</p>
+            <p id="mcf-gracias-nombres" class="gracias-nombres" hidden></p>
 
             <button id="mcf-listo" type="button" class="boton">
                 {textoListo}
+            </button>
+
+            <button id="mcf-cambiar" type="button" class="cerrar-texto" hidden>
+                {textoCambiar}
             </button>
         </div>
     </div>
@@ -348,7 +385,152 @@ const textoListo = "Cerrar";
         cursor: pointer;
     }
 
+    /* ── ¿Quiénes van a asistir? ────────────────────────────────
+       Mismo juego que el resto de la tarjeta: versalita dorada para el
+       título, Charm para lo que se lee, oro y azul en los botones. Sin
+       "display" propio en los bloques que se esconden: el atributo
+       hidden tiene que poder ganarles. */
+    .asisten {
+        margin-top: 4.5cqw;
+    }
+
+    .asisten-titulo {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 4.6cqw;
+        letter-spacing: 0.08em;
+        text-indent: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.3;
+        color: var(--oro-fuerte);
+    }
+
+    .asisten-ayuda {
+        margin-top: 1cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 5cqw;
+        line-height: 1.4;
+        color: var(--azul-suave);
+    }
+
+    .pases-botones {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2.2cqw;
+        margin-top: 3cqw;
+    }
+
+    .pases-botones[hidden] {
+        display: none;
+    }
+
+    .pase-boton {
+        min-height: 40px;
+        padding: 1.6cqw 4.6cqw;
+        border: 2px solid var(--oro);
+        border-radius: 9999px;
+        background-image: linear-gradient(#fdfaf4, #f4ecdc);
+        font-family: "Charm", cursive;
+        font-weight: 700;
+        font-size: 5.4cqw;
+        line-height: 1.2;
+        color: var(--azul);
+        cursor: pointer;
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .pase-boton:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(28, 62, 92, 0.18);
+    }
+
+    .pase-boton[aria-pressed="true"] {
+        border-color: var(--oro-fuerte);
+        background-image: linear-gradient(var(--azul-suave), var(--azul));
+        color: var(--crema);
+        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.28);
+    }
+
+    /* Con muchos pases la lista crece: se desplaza ella sola y la
+       tarjeta no se sale de la pantalla. */
+    .personas {
+        display: flex;
+        flex-direction: column;
+        gap: 2.4cqw;
+        max-height: 38vh;
+        overflow-y: auto;
+        margin-top: 3.5cqw;
+        padding: 0.5cqw 0.5cqw;
+    }
+
+    .personas:empty {
+        display: none;
+    }
+
+    /* 16px como mínimo: con menos, el iPhone agranda la página entera
+       al tocar la casilla. */
+    .persona {
+        width: 100%;
+        padding: 2.4cqw 4.5cqw;
+        border: 1.5px solid var(--oro);
+        border-radius: 9999px;
+        background-image: linear-gradient(#fff, #fff);
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: max(16px, 5.4cqw);
+        line-height: 1.3;
+        color: var(--azul);
+        text-align: center;
+        outline: none;
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .persona::placeholder {
+        color: var(--azul-suave);
+        opacity: 0.55;
+        font-weight: 500;
+    }
+
+    .persona:focus {
+        border-color: var(--oro-fuerte);
+        box-shadow: 0 0 0 3px rgba(194, 160, 82, 0.25);
+    }
+
+    .persona.falta {
+        border-color: #a8554a;
+    }
+
+    .aviso {
+        margin-top: 3cqw;
+        font-family: "Charm", cursive;
+        font-weight: 400;
+        font-size: 4.8cqw;
+        line-height: 1.4;
+        color: #a8554a;
+    }
+
+    .boton:disabled {
+        opacity: 0.6;
+        cursor: default;
+        transform: none;
+    }
+
     /* ── El agradecimiento ──────────────────────────────────────── */
+    .gracias-nombres {
+        margin-top: 2cqw;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 600;
+        font-size: 5.2cqw;
+        line-height: 1.5;
+        color: var(--azul);
+    }
+
     .sello {
         display: flex;
         align-items: center;
@@ -386,20 +568,275 @@ const textoListo = "Cerrar";
 </style>
 
 <script>
+    // ═══════════════════════════════════════════════════════════
+    // DÓNDE SE GUARDA LA CONFIRMACIÓN
+    // En el panel de invitados, en la fila del propio invitado. Se
+    // identifica por el código que trae el link (?i=k7m2p): nadie puede
+    // confirmar por otro.
+    //
+    // Si el link NO trae código (la invitación de muestra) el modal se
+    // comporta como siempre: agradece y no manda nada.
+    // ═══════════════════════════════════════════════════════════
+    import {
+        datosInvitado,
+        confirmarAsistencia,
+        alCambiarInvitado,
+        codigoDelLink,
+        type Invitado,
+    } from "../lib/invitado";
+    import { frasePases, fraseEspera } from "../scripts/pases";
+
+    // Las funciones que este modal mira. Se comparan con === true: las
+    // invitaciones viejas no traen estas claves y siguen como antes.
+    type Funciones = {
+        confirmacion?: boolean;
+        cantidad?: boolean;
+        acompanantes?: boolean;
+        asistentes?: boolean;
+    };
+
     document.addEventListener("DOMContentLoaded", () => {
         const modal = document.getElementById(
             "modal-confirmar",
         ) as HTMLDialogElement | null;
         if (!modal) return;
 
-        const pregunta = document.getElementById("mcf-pregunta");
-        const gracias = document.getElementById("mcf-gracias");
+        const $ = (id: string) => document.getElementById(id);
 
-        const abrir = () => {
-            // Siempre se abre en la pregunta, aunque ya se haya
-            // confirmado antes en esta misma visita
+        const pregunta = $("mcf-pregunta");
+        const gracias = $("mcf-gracias");
+        const cajaAsisten = $("mcf-asisten");
+        const ayuda = $("mcf-asisten-ayuda");
+        const cajaPases = $("mcf-pases");
+        const cajaPersonas = $("mcf-personas");
+        const aviso = $("mcf-aviso");
+        const btnConfirmar = $("mcf-confirmar") as HTMLButtonElement | null;
+        const btnNo = $("mcf-no") as HTMLButtonElement | null;
+        const btnCambiar = $("mcf-cambiar");
+        const graciasTitulo = $("mcf-gracias-titulo");
+        const graciasTexto = $("mcf-gracias-texto");
+        const graciasNombres = $("mcf-gracias-nombres");
+
+        const textoBoton = btnConfirmar?.textContent?.trim() ?? "";
+        const tituloGracias = graciasTitulo?.textContent?.trim() ?? "";
+
+        // ── Estado ───────────────────────────────────────────────
+        let inv: Invitado | null = null;
+        let pases = parseInt($("mcf-numero")?.textContent ?? "", 10) || 1;
+        // Cuántos pases eligió con los botones. 0 = todavía ninguno.
+        let elegidos = 0;
+        // "asistentes": un nombre por cada persona que va.
+        // "acompanantes": el titular se da por hecho, van elegidos - 1.
+        let modo: "asistentes" | "acompanantes" | "ninguno" = "ninguno";
+        let eligeCantidad = false;
+        // Si el invitado ya tocó algo, lo suyo no se pisa con lo que
+        // llega de la base en las revisiones periódicas.
+        let toco = false;
+
+        const quienesVan = () => (eligeCantidad ? elegidos : pases);
+
+        function cuantasCasillas() {
+            if (modo === "asistentes") return quienesVan();
+            if (modo === "acompanantes") return Math.max(quienesVan() - 1, 0);
+            return 0;
+        }
+
+        // ── Avisos ───────────────────────────────────────────────
+        function avisar(texto: string) {
+            if (!aviso) return;
+            aviso.textContent = texto;
+            aviso.hidden = false;
+        }
+        function ocultarAviso() {
+            if (aviso) aviso.hidden = true;
+        }
+
+        // ── Los botones Pase 1, Pase 2… ──────────────────────────
+        function pintarBotones() {
+            if (!cajaPases) return;
+            cajaPases.innerHTML = "";
+            for (let i = 1; i <= pases; i++) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "pase-boton";
+                b.textContent = "Pase " + i;
+                b.setAttribute("aria-pressed", String(i === elegidos));
+                b.addEventListener("click", () => {
+                    elegidos = i;
+                    toco = true;
+                    ocultarAviso();
+                    pintarBotones();
+                    pintarPersonas();
+                    // Directo a escribir el primer nombre que falte
+                    const vacia = Array.from(
+                        cajaPersonas?.querySelectorAll("input") ?? [],
+                    ).find((c) => !c.value.trim());
+                    vacia?.focus();
+                });
+                cajaPases.append(b);
+            }
+        }
+
+        // ── Una casilla por persona ──────────────────────────────
+        function escritos(): string[] {
+            return Array.from(
+                cajaPersonas?.querySelectorAll("input") ?? [],
+            ).map((c) => c.value);
+        }
+
+        function pintarPersonas(precarga?: string[]) {
+            if (!cajaPersonas) return;
+            // Lo ya escrito no se pierde al cambiar la cantidad
+            const previos = precarga ?? escritos();
+            const n = cuantasCasillas();
+            const etiqueta = modo === "asistentes" ? "Persona " : "Acompañante ";
+
+            cajaPersonas.innerHTML = "";
+            for (let i = 0; i < n; i++) {
+                const campo = document.createElement("input");
+                campo.type = "text";
+                campo.className = "persona";
+                campo.maxLength = 60;
+                campo.autocomplete = "off";
+                campo.placeholder = etiqueta + (i + 1);
+                campo.setAttribute("aria-label", etiqueta + (i + 1));
+                campo.value = previos[i] ?? "";
+                campo.addEventListener("input", () => {
+                    toco = true;
+                    campo.classList.remove("falta");
+                    ocultarAviso();
+                });
+                cajaPersonas.append(campo);
+            }
+        }
+
+        function pintarAsisten(precarga?: string[]) {
+            if (!cajaAsisten) return;
+            if (ayuda) ayuda.hidden = !eligeCantidad;
+            if (cajaPases) cajaPases.hidden = !eligeCantidad;
+            if (eligeCantidad) pintarBotones();
+            pintarPersonas(precarga);
+
+            const titulo = cajaAsisten.querySelector(".asisten-titulo");
+            if (titulo) {
+                titulo.textContent =
+                    modo === "acompanantes"
+                        ? "¿Quiénes te acompañan?"
+                        : "¿Quiénes van a asistir?";
+            }
+            // Sin botones y sin casillas no hay nada que preguntar
+            cajaAsisten.hidden = !eligeCantidad && cuantasCasillas() === 0;
+        }
+
+        // ── Pantallas ────────────────────────────────────────────
+        function mostrarPregunta() {
             pregunta?.removeAttribute("hidden");
             gracias?.setAttribute("hidden", "");
+            if (btnCambiar) btnCambiar.hidden = true;
+        }
+
+        function mostrarGracias(
+            titulo: string,
+            texto: string,
+            nombres: string[] = [],
+            puedeCambiar = false,
+        ) {
+            pregunta?.setAttribute("hidden", "");
+            gracias?.removeAttribute("hidden");
+            if (graciasTitulo) graciasTitulo.textContent = titulo;
+            if (graciasTexto) graciasTexto.textContent = texto;
+            if (graciasNombres) {
+                graciasNombres.textContent = nombres.join(" · ");
+                graciasNombres.hidden = nombres.length === 0;
+            }
+            if (btnCambiar) btnCambiar.hidden = !puedeCambiar;
+        }
+
+        // Lo que ve quien ya había respondido antes
+        function mostrarRespuesta(fila: Invitado) {
+            if (fila.confirmado === true) {
+                const n = fila.asisten && fila.asisten > 0 ? fila.asisten : pases;
+                mostrarGracias(
+                    "¡Ya confirmaste!",
+                    fraseEspera(n),
+                    modo === "ninguno" ? [] : fila.acompanantes ?? [],
+                    true,
+                );
+            } else {
+                mostrarGracias(
+                    "Te extrañaremos",
+                    "Ya nos avisaste que no podrás acompañarnos. Gracias por responder.",
+                    [],
+                    true,
+                );
+            }
+        }
+
+        // ── Los datos del panel ──────────────────────────────────
+        function aplicar(nuevo: Invitado | null) {
+            if (!nuevo) return;
+            const pasesAntes = pases;
+            inv = nuevo;
+            pases = Number.isInteger(nuevo.pases) && nuevo.pases > 0 ? nuevo.pases : pases;
+
+            const nombre = $("mcf-invitado");
+            if (nombre && nuevo.nombre) nombre.textContent = nuevo.nombre;
+            const numero = $("mcf-numero");
+            if (numero) numero.textContent = String(pases);
+            const frase = $("mcf-frase");
+            if (frase) frase.textContent = frasePases(pases);
+
+            const f = (nuevo.funciones ?? {}) as Funciones;
+
+            // Sin la confirmación contratada, el botón que abre el modal
+            // no tiene sentido.
+            const sinConfirmacion = f.confirmacion === false;
+            document
+                .querySelectorAll<HTMLElement>("[data-abrir-confirmacion]")
+                .forEach((b) => (b.style.display = sinConfirmacion ? "none" : ""));
+            if (sinConfirmacion) {
+                if (modal!.open) modal!.close();
+                return;
+            }
+
+            modo =
+                f.asistentes === true
+                    ? "asistentes"
+                    : f.acompanantes === true
+                      ? "acompanantes"
+                      : "ninguno";
+            eligeCantidad = f.cantidad === true || f.asistentes === true;
+            if (btnNo) btnNo.hidden = false;
+
+            if (!toco) {
+                // Lo que ya había respondido, ya cargado
+                if (nuevo.confirmado === true && nuevo.asisten && nuevo.asisten > 0) {
+                    elegidos = Math.min(nuevo.asisten, pases);
+                } else {
+                    elegidos = pases === 1 ? 1 : 0;
+                }
+                pintarAsisten(nuevo.acompanantes ?? []);
+            } else if (pases !== pasesAntes) {
+                // Los novios corrigieron los pases mientras escribía: se
+                // respeta lo suyo, recortado al nuevo tope.
+                elegidos = Math.min(elegidos, pases);
+                pintarAsisten();
+            }
+        }
+
+        datosInvitado().then(aplicar);
+        alCambiarInvitado((nuevo) => aplicar(nuevo));
+
+        // ── Abrir / cerrar ───────────────────────────────────────
+        const abrir = () => {
+            ocultarAviso();
+            // Quien ya respondió ve su respuesta, con la opción de
+            // cambiarla: no confirma dos veces sin querer.
+            if (inv && inv.confirmado !== null && inv.confirmado !== undefined && !toco) {
+                mostrarRespuesta(inv);
+            } else {
+                mostrarPregunta();
+            }
             modal.showModal();
         };
 
@@ -412,15 +849,99 @@ const textoListo = "Cerrar";
             .querySelectorAll("[data-abrir-confirmacion]")
             .forEach((boton) => boton.addEventListener("click", abrir));
 
-        document.getElementById("mcf-cerrar-x")?.addEventListener("click", cerrar);
-        document.getElementById("mcf-cerrar")?.addEventListener("click", cerrar);
-        document.getElementById("mcf-listo")?.addEventListener("click", cerrar);
+        $("mcf-cerrar-x")?.addEventListener("click", cerrar);
+        $("mcf-cerrar")?.addEventListener("click", cerrar);
+        $("mcf-listo")?.addEventListener("click", cerrar);
+        btnCambiar?.addEventListener("click", () => {
+            ocultarAviso();
+            mostrarPregunta();
+        });
 
-        document.getElementById("mcf-confirmar")?.addEventListener("click", () => {
-            // ⚠️ Acá va el guardado en la base. Por ahora sólo cambia lo
-            // que se ve: no se manda nada a ningún lado.
-            pregunta?.setAttribute("hidden", "");
-            gracias?.removeAttribute("hidden");
+        // ── Envío ────────────────────────────────────────────────
+        function ocupado(si: boolean) {
+            if (btnConfirmar) {
+                btnConfirmar.disabled = si;
+                btnConfirmar.textContent = si ? "Enviando..." : textoBoton;
+            }
+            if (btnNo) btnNo.disabled = si;
+        }
+
+        function alGuardar(fila: Invitado) {
+            toco = false;
+            aplicar(fila);
+        }
+
+        btnConfirmar?.addEventListener("click", async () => {
+            // Invitación de muestra (sin ?i=) o sin datos: como siempre,
+            // agradece y no manda nada.
+            if (!inv || !codigoDelLink()) {
+                mostrarGracias(tituloGracias, fraseEspera(pases));
+                return;
+            }
+
+            const n = quienesVan();
+            if (eligeCantidad && n < 1) {
+                avisar("Elige cuántos pases van a usar.");
+                return;
+            }
+
+            const campos = Array.from(
+                cajaPersonas?.querySelectorAll("input") ?? [],
+            );
+            const vacias = campos.filter((c) => !c.value.trim());
+            if (vacias.length) {
+                vacias.forEach((c) => c.classList.add("falta"));
+                vacias[0].focus();
+                avisar(
+                    modo === "asistentes"
+                        ? "Escribe el nombre de cada persona que va a asistir."
+                        : "Escribe el nombre de cada acompañante.",
+                );
+                return;
+            }
+            const nombres = campos.map((c) => c.value.trim());
+
+            ocultarAviso();
+            ocupado(true);
+            const fila = await confirmarAsistencia(true, n, nombres);
+            ocupado(false);
+
+            if (!fila) {
+                avisar(
+                    "No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.",
+                );
+                return;
+            }
+
+            alGuardar(fila);
+            const vienen = fila.asisten && fila.asisten > 0 ? fila.asisten : n;
+            mostrarGracias(
+                tituloGracias,
+                fraseEspera(vienen),
+                modo === "ninguno" ? [] : fila.acompanantes ?? nombres,
+            );
+        });
+
+        btnNo?.addEventListener("click", async () => {
+            if (!inv || !codigoDelLink()) return;
+
+            ocultarAviso();
+            ocupado(true);
+            const fila = await confirmarAsistencia(false);
+            ocupado(false);
+
+            if (!fila) {
+                avisar(
+                    "No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.",
+                );
+                return;
+            }
+
+            alGuardar(fila);
+            mostrarGracias(
+                "Te extrañaremos",
+                "Gracias por avisarnos. Lamentamos que no puedas acompañarnos en este día tan especial.",
+            );
         });
 
         // Tocar el fondo oscuro cierra. El clic en el <dialog> llega

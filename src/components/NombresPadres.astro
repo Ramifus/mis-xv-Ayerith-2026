@@ -205,11 +205,14 @@ const padres = ["Yery Alberto Salomón Ramallo", "Lexy Paola Sánchez Chuquiza"]
     .nombre {
         font-family: "Charm", cursive;
         font-weight: 400;
-        font-size: 5.6cqw;
+        /* 5cqw: "Yery Alberto Salomón Ramallo" entra en un renglón
+           dentro de la columna, sin pasar a los ramos. Va en cqw, así
+           que entra igual en cualquier pantalla. */
+        font-size: 5cqw;
         line-height: 1.5;
         color: #3d6a92;
         text-align: center;
-        text-wrap: balance;
+        white-space: nowrap;
     }
 
     /* ── La carroza ─────────────────────────────────────────────── */

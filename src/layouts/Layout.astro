@@ -10,10 +10,11 @@ const { title } = Astro.props;
    La miniatura del link (WhatsApp, Facebook, etc.). Va en URL absoluta
    porque las apps de mensajería no resuelven rutas relativas: sale del
    `site` de astro.config.mjs — hay que poner ahí el dominio real.
-   Es .jpg y no .png a propósito: pesa 120 KB en vez de 561 KB, y
-   WhatsApp descarta las miniaturas pesadas sin mostrarlas.
+   Se genera aparte desde miniatura.webp, en 1200x630 con la miniatura
+   entera adentro (WhatsApp recorta arriba y abajo). Es .jpg liviano
+   (~125 KB): WhatsApp descarta las miniaturas pesadas sin mostrarlas.
 */
-const miniatura = new URL('/imagenes/miniatura.jpg', Astro.site ?? Astro.url);
+const miniatura = new URL('/imagenes/miniatura-whatsapp.jpg', Astro.site ?? Astro.url);
 const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 ---
 
@@ -22,7 +23,7 @@ const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light only" />
+    <meta name="color-scheme" content="only light" />
     <link rel="icon" type="image/png" href="/imagenes/esfera.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
@@ -35,7 +36,8 @@ const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <meta property="og:image:secure_url" content={miniatura} />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="675" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Invitación a los XV años de Ayerith" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={miniatura} />
     <!-- Google Fonts -->
@@ -64,7 +66,7 @@ const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
         width: 100%;
         height: 100%;
         overflow-x: hidden;
-        color-scheme: light only;
+        color-scheme: only light;
       }
 
       body {
@@ -73,7 +75,7 @@ const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
         width: 100%;
         min-height: 100vh;
         overflow-x: hidden;
-        color-scheme: light only;
+        color-scheme: only light;
         /* Fuera de la columna móvil (tablet / PC) */
         background-color: #e9e4dd;
       }

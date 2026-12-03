@@ -50,7 +50,7 @@ const monitos = Array.from({ length: Math.max(pases, 0) });
            Rodríguez Fernández" baja de línea. Achicarlo hasta que entre
            lo vuelve ilegible, que es lo que se quiere evitar.
         -->
-        <p class="invitado">{invitado}</p>
+        <p id="nombre-invitado" class="invitado">{invitado}</p>
 
         <div class="filete" aria-hidden="true">
             <span class="filete-raya"></span>
@@ -58,11 +58,11 @@ const monitos = Array.from({ length: Math.max(pases, 0) });
             <span class="filete-raya filete-raya-der"></span>
         </div>
 
-        <p class="reservado">{reservado}</p>
-        <p class="numero">{pases}</p>
-        <p class="honor">{frasePases(pases)}</p>
+        <p id="texto-reservado" class="reservado">{reservado}</p>
+        <p id="numero-pases" class="numero">{pases}</p>
+        <p id="palabra-pases" class="honor">{frasePases(pases)}</p>
 
-        <div class="monitos" aria-hidden="true">
+        <div id="iconos-pase" class="monitos" aria-hidden="true">
             {
                 monitos.map(() => (
                     <span class="monito">
@@ -306,4 +306,60 @@ const monitos = Array.from({ length: Math.max(pases, 0) });
             });
         }
     });
+</script>
+
+<script>
+    // ── Datos del invitado desde el panel ─────────────────────────
+    // El link trae ?i=código. Si no lo trae, o la base no contesta,
+    // queda lo que vino del render y la tarjeta se ve igual que siempre.
+    import { datosInvitado, alCambiarInvitado } from "../lib/invitado";
+    import { frasePases } from "../scripts/pases";
+
+    // Un monito por pase: se rearman para que coincidan con el número.
+    function pintarMonitos(pases: number) {
+        const caja = document.getElementById("iconos-pase");
+        if (!caja) return;
+        const actuales = caja.querySelectorAll<HTMLElement>(".monito");
+        if (actuales.length === pases || !actuales.length) return;
+
+        // Molde sin el estilo en línea que deja GSAP (si no, el clon
+        // podría nacer invisible).
+        const molde = actuales[0].cloneNode(true) as HTMLElement;
+        molde.removeAttribute("style");
+
+        for (let i = actuales.length - 1; i >= pases; i--) actuales[i].remove();
+        for (let i = actuales.length; i < pases; i++) {
+            caja.append(molde.cloneNode(true));
+        }
+    }
+
+    function pintarPase(nombre: string | null, pases: number | null) {
+        if (nombre) {
+            const el = document.getElementById("nombre-invitado");
+            if (el) el.textContent = nombre;
+        }
+        if (Number.isInteger(pases) && (pases as number) > 0) {
+            const n = pases as number;
+            const num = document.getElementById("numero-pases");
+            const palabra = document.getElementById("palabra-pases");
+            if (num) num.textContent = String(n);
+            if (palabra) palabra.textContent = frasePases(n);
+            pintarMonitos(n);
+        }
+    }
+
+    function mostrar(inv: Awaited<ReturnType<typeof datosInvitado>>) {
+        if (!inv) return;
+        const sinPases = Boolean(
+            inv.funciones && (inv.funciones as { pases?: boolean }).pases === false,
+        );
+        for (const id of ["texto-reservado", "numero-pases", "palabra-pases", "iconos-pase"]) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = sinPases ? "none" : "";
+        }
+        pintarPase(inv.nombre, sinPases ? null : inv.pases);
+    }
+
+    datosInvitado().then(mostrar);
+    alCambiarInvitado(mostrar);
 </script>

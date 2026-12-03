@@ -2,7 +2,7 @@
 // src/components/Despedida2.astro — El cierre de la invitación.
 //
 // Es la contratapa de NombresFlores: el mismo armado, la misma tiara y
-// la misma vara, pero sin la foto y sobre el otro papel del mar. La
+// la misma vara, sobre el otro papel del mar. La
 // invitación abre y cierra con una hoja del mar, y en el medio va todo
 // lo demás.
 //
@@ -11,6 +11,7 @@
 //                     a propósito, para que no se vean repetidos)
 //   corona.png     → la tiara, arriba del agradecimiento
 //   separador.png  → la vara con la concha
+//   foto3.jpeg     → la foto de la quinceañera, al pie junto al nombre
 //
 // El borde de papel cortado va arriba y no abajo: en la portada el
 // filo despide la hoja, acá la recibe.
@@ -55,23 +56,26 @@ const nombre = "Ayerith";
     <p id="cie-texto" class="texto">{texto}</p>
 
     <!--
-       El cierre: el nombre grande a la izquierda y la quinceañera a la
-       derecha, de espaldas y saliéndose de la hoja por el borde y por
-       abajo. De espaldas es lo que la hace funcionar acá: se está
-       yendo, es una despedida.
+       El cierre: el nombre como firma y, debajo, la foto de borde a
+       borde hasta el pie de la hoja. Arriba se funde con el papel, así
+       que no tiene marco ni corte: la quinceañera aparece desde la hoja.
+       De espaldas es lo que la hace funcionar acá: se está yendo, es
+       una despedida.
     -->
     <div class="cierre">
         <p id="cie-nombre" class="nombre">{nombre}</p>
 
-        <img
-            id="cie-xv"
-            src="/imagenes/xv.webp"
-            alt=""
-            width="760"
-            height="1140"
-            aria-hidden="true"
-            class="xv select-none"
-        />
+        <figure id="cie-xv" class="foto">
+            <img
+                src="/imagenes/foto3.jpeg"
+                alt="La quinceañera en el muelle"
+                width="1200"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                class="foto-img select-none"
+            />
+        </figure>
     </div>
 </section>
 
@@ -94,7 +98,10 @@ const nombre = "Ayerith";
            reparte igual arriba y abajo, así no queda un hueco muerto de
            un solo lado en pantallas de distinto alto. */
         justify-content: center;
-        padding: 11cqw 8cqw 9cqw;
+        /* Los costados en % y no en cqw: la foto del pie sale de este
+           relleno con la misma cuenta y tiene que dar exacto. Abajo no
+           hay relleno: la foto llega al borde. */
+        padding: 11cqw 8% 0;
         container-type: inline-size;
         /* El modo oscuro forzado oscurece colores pero respeta las
            imágenes: por eso el papel entra como imagen, no como color. */
@@ -189,53 +196,62 @@ const nombre = "Ayerith";
     }
 
     /* ── El cierre: nombre y quinceañera ────────────────────────
-       El margen negativo anula el relleno de la sección: esta franja
-       usa el ancho completo de la columna. El resto del texto sigue
-       adentro del relleno.
+       Los márgenes negativos anulan el relleno de la sección a los
+       costados y abajo: la foto llega a los dos bordes y al pie de la
+       hoja. El resto del texto sigue adentro del relleno.
 
-       El alto es fijo porque la figura va suelta (absoluta) y no
-       empuja nada: sin esta medida la franja se achicaría hasta el
-       alto del nombre y la figura quedaría montada sobre el texto. */
+       La cuenta: el relleno de la hoja es 8% de la hoja entera, y los
+       % de acá se miden sobre el ancho de adentro (84% de la hoja).
+       8 / 84 = 9.5238%, y la franja mide 100 + 2 × 9.5238 = 119.0476%:
+       la hoja entera, de borde a borde, en cualquier pantalla. */
     .cierre {
         position: relative;
         display: flex;
+        flex-direction: column;
         align-items: center;
-        width: 100cqw;
-        height: 74cqw;
-        margin-top: 3cqw;
-        margin-inline: -8cqw;
+        width: 119.0476%;
+        max-width: none;
+        margin: 4cqw -9.5238% 0;
     }
 
-    /* En oro: se lee como la firma al pie de una carta. Va sobre la
-       figura (z-index) por si el nombre es largo y se le acerca. */
+    /* En oro, centrado: la firma al pie de la carta. Se monta sobre la
+       parte de arriba de la foto, la que se funde con el papel, y va
+       encima (z-index) para que la foto no lo tape. */
     .nombre {
         position: relative;
         z-index: 1;
-        width: 54cqw;
-        padding-left: 3cqw;
+        margin-bottom: -16cqw;
         font-family: "Great Vibes", cursive;
         font-weight: 400;
-        /* Casi todo el ancho que le queda libre a la izquierda: la
-           figura arranca en el 54% y el nombre llega hasta ahí. */
-        font-size: 21cqw;
+        font-size: 24cqw;
         line-height: 1.15;
         color: var(--oro-fuerte);
+        text-shadow: 0 2px 10px rgba(253, 250, 244, 0.9);
     }
 
-    /* Anclada abajo a la derecha y pasada de los dos bordes: el
-       "overflow: hidden" de la hoja la recorta ahí, y ese recorte es
-       el que la hace ver saliéndose en vez de apoyada.
-
-       El PNG trae un halo claro alrededor de la figura, así que sobre
-       el papel del mar se funde sin borde duro. */
-    .xv {
-        position: absolute;
-        right: -14cqw;
-        bottom: -18cqw;
-        width: 60cqw;
-        height: auto;
+    /* ── La foto ─────────────────────────────────────────────────
+       De borde a borde y entera (3:4, sin recortar). Arriba se
+       desvanece en el papel con una máscara: no hay línea de corte,
+       la quinceañera sale de la hoja. */
+    .foto {
+        position: relative;
         z-index: 0;
-        filter: drop-shadow(0 8px 18px rgba(28, 62, 92, 0.22));
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        margin: 0;
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 0%,
+            #000 26%
+        );
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 26%);
+    }
+
+    .foto-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 </style>
 
@@ -284,8 +300,30 @@ const nombre = "Ayerith";
         });
         entrar("#cie-separador", { scaleX: 0.4, duration: 0.8, delay: 0.7 });
         entrar("#cie-texto", { y: 16, duration: 0.9, delay: 0.9 });
-        // La firma y la figura entran cada una desde su propio lado
-        entrar("#cie-nombre", { x: -26, duration: 1, delay: 1.1 });
-        entrar("#cie-xv", { x: 26, duration: 1.1, delay: 1.1 });
+        // La foto tiene su propio disparo: está más abajo que el resto.
+        // Sube despacio desde el pie y después llega la firma encima.
+        const foto = seccion.querySelector("#cie-xv");
+        if (foto) {
+            const DISPARO_FOTO = {
+                trigger: foto,
+                start: "top 85%",
+                toggleActions: "restart none none reset",
+            };
+            gsap.from(foto, {
+                scrollTrigger: DISPARO_FOTO,
+                opacity: 0,
+                y: 40,
+                duration: 1.4,
+                ease: "power2.out",
+            });
+            gsap.from("#cie-nombre", {
+                scrollTrigger: DISPARO_FOTO,
+                opacity: 0,
+                y: 20,
+                duration: 1,
+                delay: 0.5,
+                ease: "power3.out",
+            });
+        }
     });
 </script>
