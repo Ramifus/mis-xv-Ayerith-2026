@@ -24,7 +24,9 @@ const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="only light" />
-    <link rel="icon" type="image/png" href="/imagenes/esfera.png" />
+    <!-- La corona de la invitación, en la pestaña y al guardar el link en el celular -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
