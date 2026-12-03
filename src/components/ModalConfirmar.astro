@@ -426,33 +426,49 @@ const ayudaAsisten = "Elige cuántos pases van a usar";
         display: none;
     }
 
-    .pase-boton {
-        min-height: 40px;
-        padding: 1.6cqw 4.6cqw;
-        border: 2px solid var(--oro);
+    /* Los botones y las casillas los crea el script, y el CSS con
+       alcance de Astro no les llega (no llevan su marca). Por eso van
+       con :global, colgados de su caja, que sí es del componente: así
+       no se escapan a otras partes de la página.
+
+       Cada pase es un circulito celeste con su número. 44px como
+       mínimo: es lo que un dedo toca sin errarle. */
+    .pases-botones :global(.pase-boton) {
+        width: max(44px, 12cqw);
+        height: max(44px, 12cqw);
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #9cc7e4;
         border-radius: 9999px;
-        background-image: linear-gradient(#fdfaf4, #f4ecdc);
-        font-family: "Charm", cursive;
+        background-image: linear-gradient(#e6f3fb, #cfe6f5);
+        font-family: "Cormorant Garamond", serif;
         font-weight: 700;
-        font-size: 5.4cqw;
-        line-height: 1.2;
+        font-size: max(18px, 6cqw);
+        line-height: 1;
+        font-variant-numeric: lining-nums;
         color: var(--azul);
         cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
         transition:
             transform 0.2s ease,
-            box-shadow 0.2s ease;
+            box-shadow 0.2s ease,
+            background-image 0.2s ease;
     }
 
-    .pase-boton:hover {
+    .pases-botones :global(.pase-boton:hover) {
         transform: translateY(-1px);
         box-shadow: 0 4px 10px rgba(28, 62, 92, 0.18);
     }
 
-    .pase-boton[aria-pressed="true"] {
+    /* El elegido: el mismo celeste, más hondo, con el borde dorado */
+    .pases-botones :global(.pase-boton[aria-pressed="true"]) {
         border-color: var(--oro-fuerte);
-        background-image: linear-gradient(var(--azul-suave), var(--azul));
-        color: var(--crema);
-        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.28);
+        background-image: linear-gradient(#7fb6dc, #4f8fbf);
+        color: #fff;
+        transform: scale(1.08);
+        box-shadow: 0 4px 12px rgba(28, 62, 92, 0.3);
     }
 
     /* Con muchos pases la lista crece: se desplaza ella sola y la
@@ -473,7 +489,7 @@ const ayudaAsisten = "Elige cuántos pases van a usar";
 
     /* 16px como mínimo: con menos, el iPhone agranda la página entera
        al tocar la casilla. */
-    .persona {
+    .personas :global(.persona) {
         width: 100%;
         padding: 2.4cqw 4.5cqw;
         border: 1.5px solid var(--oro);
@@ -491,18 +507,18 @@ const ayudaAsisten = "Elige cuántos pases van a usar";
             box-shadow 0.2s ease;
     }
 
-    .persona::placeholder {
+    .personas :global(.persona::placeholder) {
         color: var(--azul-suave);
         opacity: 0.55;
         font-weight: 500;
     }
 
-    .persona:focus {
+    .personas :global(.persona:focus) {
         border-color: var(--oro-fuerte);
         box-shadow: 0 0 0 3px rgba(194, 160, 82, 0.25);
     }
 
-    .persona.falta {
+    .personas :global(.persona.falta) {
         border-color: #a8554a;
     }
 
@@ -659,7 +675,8 @@ const ayudaAsisten = "Elige cuántos pases van a usar";
                 const b = document.createElement("button");
                 b.type = "button";
                 b.className = "pase-boton";
-                b.textContent = "Pase " + i;
+                b.textContent = String(i);
+                b.setAttribute("aria-label", "Pase " + i);
                 b.setAttribute("aria-pressed", String(i === elegidos));
                 b.addEventListener("click", () => {
                     elegidos = i;
