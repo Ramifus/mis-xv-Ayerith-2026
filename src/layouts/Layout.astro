@@ -25,8 +25,11 @@ const urlPagina = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="only light" />
     <!-- La corona de la invitación, en la pestaña y al guardar el link en el celular -->
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- El ?v= obliga al navegador a pedirlo de nuevo: guarda los
+         íconos mucho tiempo. Si se cambia la imagen, subir el número. -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=2" />
+    <link rel="shortcut icon" href="/favicon.ico?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
